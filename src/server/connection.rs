@@ -3080,13 +3080,12 @@ impl Connection<'_> {
                     self.file_transfer = Some((ft.dir, ft.show_hidden));
                 }
                 Some(login_request::Union::ViewCamera(_vc)) => {
-                    if !Self::permission(keys::OPTION_ENABLE_CAMERA, &self.control_permissions) {
-                        self.send_login_error("No permission of viewing camera")
-                            .await;
-                        sleep(1.).await;
-                        return false;
-                    }
-                    self.view_camera = true;
+                    // MyDesk: viewing the user's camera is disabled by design.
+                    // Refuse every camera session, whatever the permissions say.
+                    self.send_login_error("No permission of viewing camera")
+                        .await;
+                    sleep(1.).await;
+                    return false;
                 }
                 Some(login_request::Union::Terminal(terminal)) => {
                     if !Self::permission(keys::OPTION_ENABLE_TERMINAL, &self.control_permissions) {
