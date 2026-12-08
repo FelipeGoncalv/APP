@@ -302,11 +302,29 @@ class _PeersViewState extends State<_PeersView>
                             .map((p) => buildOnePeer(p, false)
                                 .marginOnly(bottom: space / 2))
                             .toList())
-                    : Wrap(
-                        spacing: space,
-                        runSpacing: space / 2,
-                        children:
-                            peers.map((p) => buildOnePeer(p, false)).toList()))
+                    : LayoutBuilder(builder: (context, constraints) {
+                        // Narrow cards that fill the full row width.
+                        const minWidth = 150.0;
+                        var columns = ((constraints.maxWidth + space) /
+                                (minWidth + space))
+                            .floor();
+                        if (columns < 1) columns = 1;
+                        final width = (constraints.maxWidth -
+                                    space * (columns - 1)) /
+                                columns -
+                            0.01;
+                        final height =
+                            peerCardUiType.value == PeerUiType.grid ? 112.0 : 42.0;
+                        return Wrap(
+                            spacing: space,
+                            runSpacing: space / 2,
+                            children: peers
+                                .map((p) => SizedBox(
+                                    width: width,
+                                    height: height,
+                                    child: buildOnePeer(p, true)))
+                                .toList());
+                      }))
                 : Obx(() => stateGlobal.isPortrait.isTrue
                 ? ListView.builder(
                     itemCount: peers.length,

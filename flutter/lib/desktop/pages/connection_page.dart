@@ -321,7 +321,9 @@ class _ConnectionPageState extends State<ConnectionPage>
                 crossAxisAlignment: CrossAxisAlignment.stretch,
                 children: [
                   _section(
-                      'Recent sessions',
+                      'Discovered', DiscoveredPeersView(shrinkWrap: true)),
+                  _section(
+                      'History',
                       Column(
                         crossAxisAlignment: CrossAxisAlignment.stretch,
                         children: [
@@ -341,8 +343,6 @@ class _ConnectionPageState extends State<ConnectionPage>
                           ),
                         ],
                       )),
-                  _section(
-                      'Discovered', DiscoveredPeersView(shrinkWrap: true)),
                 ],
               ),
             ),
