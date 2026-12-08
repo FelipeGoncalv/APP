@@ -320,11 +320,29 @@ class _ConnectionPageState extends State<ConnectionPage>
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.stretch,
                 children: [
-                  _section('Favorites', FavoritePeersView(shrinkWrap: true)),
+                  _section(
+                      'Recent sessions',
+                      Column(
+                        crossAxisAlignment: CrossAxisAlignment.stretch,
+                        children: [
+                          FavoritePeersView(shrinkWrap: true),
+                          // Favorites are listed (starred) above; keep them
+                          // out of the history below.
+                          AnimatedBuilder(
+                            animation: gFFI.favoritePeersModel,
+                            builder: (context, _) {
+                              final favIds = gFFI.favoritePeersModel.peers
+                                  .map((p) => p.id)
+                                  .toSet();
+                              return RecentPeersView(
+                                  shrinkWrap: true,
+                                  peerFilter: (p) => !favIds.contains(p.id));
+                            },
+                          ),
+                        ],
+                      )),
                   _section(
                       'Discovered', DiscoveredPeersView(shrinkWrap: true)),
-                  _section(
-                      'Recent sessions', RecentPeersView(shrinkWrap: true)),
                 ],
               ),
             ),

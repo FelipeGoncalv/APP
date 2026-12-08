@@ -190,6 +190,11 @@ class _PeersViewState extends State<_PeersView>
     return ChangeNotifierProvider<Peers>.value(
       value: widget.peers,
       child: Consumer<Peers>(builder: (context, peers, child) {
+        if (peers.peers.isEmpty &&
+            widget.shrinkWrap &&
+            widget.peerTabIndex == PeerTabIndex.fav) {
+          return const SizedBox.shrink();
+        }
         if (peers.peers.isEmpty && widget.shrinkWrap) {
           return Text(
             translate(_emptyMessages[widget.peers.loadEvent] ?? 'Empty'),
@@ -251,10 +256,23 @@ class _PeersViewState extends State<_PeersView>
               gFFI.peerTabModel.setCurrentTabCachedPeers(peers);
             }
             buildOnePeer(Peer peer, bool isPortrait) {
+              Widget card = widget.peerCardBuilder(peer);
+              if (widget.shrinkWrap &&
+                  widget.peerTabIndex == PeerTabIndex.fav) {
+                card = Stack(children: [
+                  card,
+                  const Positioned(
+                    top: 3,
+                    left: 3,
+                    child: Icon(Icons.star_rounded,
+                        size: 16, color: MyTheme.accent),
+                  ),
+                ]);
+              }
               final visibilityChild = VisibilityDetector(
                 key: ValueKey(_cardId(peer.id)),
                 onVisibilityChanged: onVisibilityChanged,
-                child: widget.peerCardBuilder(peer),
+                child: card,
               );
               // `Provider.of<PeerTabModel>(context)` will causes infinete loop.
               // Because `gFFI.peerTabModel.setCurrentTabCachedPeers(peers)` will trigger `notifyListeners()`.
@@ -484,10 +502,12 @@ class RecentPeersView extends BasePeersView {
       {Key? key,
       EdgeInsets? menuPadding,
       ScrollController? scrollController,
-      bool shrinkWrap = false})
+      bool shrinkWrap = false,
+      PeerFilter? peerFilter})
       : super(
           key: key,
           shrinkWrap: shrinkWrap,
+          peerFilter: peerFilter,
           peerTabIndex: PeerTabIndex.recent,
           peerCardBuilder: (Peer peer) => RecentPeerCard(
             peer: peer,

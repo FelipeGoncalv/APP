@@ -454,7 +454,7 @@ pub static ref T: std::collections::HashMap<&'static str, &'static str> =
         ("Minimize", "Minimizar"),
         ("Maximize", "Maximizar"),
         ("Your Device", "O seu dispositivo"),
-        ("empty_recent_tip", "Ups, não há sessões recentes!\nÉ hora de planear uma nova."),
+        ("empty_recent_tip", "Não possui histórico"),
         ("empty_favorite_tip", "Ainda sem destinos favoritos?\nVamos encontrar alguém a quem ligar e adicioná-lo aos seus favoritos!"),
         ("empty_lan_tip", "Oh não, parece que ainda não descobrimos nenhum destino."),
         ("empty_address_book_tip", "Caramba, parece que de momento não há destinos na sua lista de endereços."),
