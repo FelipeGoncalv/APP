@@ -49,7 +49,7 @@ pub struct ProgressPercent {
 }
 
 // to-do: This trait may be removed, because unix file copy paste does not need it.
-/// Ability to handle Clipboard File from remote rustdesk client
+/// Ability to handle Clipboard File from remote mydesk client
 ///
 /// # Note
 /// There actually should be 2 parts to implement a usable clipboard file service,

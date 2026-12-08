@@ -1,4 +1,4 @@
-# RustDesk Guide
+# MyDesk Guide
 
 ## Project Layout
 
@@ -16,7 +16,7 @@
 * `libs/base/src/config/keys.rs` the single import path for all options
 
 ### Key Components
-- **Remote Desktop Protocol**: Custom protocol implemented in `src/rendezvous_mediator.rs` for communicating with rustdesk-server
+- **Remote Desktop Protocol**: Custom protocol implemented in `src/rendezvous_mediator.rs` for communicating with mydesk-server
 - **Screen Capture**: Platform-specific screen capture in `libs/scrap/`
 - **Input Handling**: Cross-platform input simulation in `libs/enigo/`
 - **Audio/Video Services**: Real-time audio/video streaming in `src/server/`
@@ -202,7 +202,7 @@ A refactor added to cover a corner case rarely converges. Each new counter, time
 * A missing local Windows, macOS or Linux machine is no reason to skip an end-to-end test, to call it unverifiable, or to hand it back to the author. Run it on a GitHub-hosted Actions runner (`windows-2022`, `windows-11-arm`, `macos-latest`, `ubuntu-24.04`).
 * Use a workflow that runs on `push` to a throwaway branch, in this repository if you can push to it, otherwise on your fork. `workflow_dispatch` only starts a workflow that already exists on the default branch. Delete the branch when the test is done.
 * Test the build under review: the PR's CI artifact when there is one, otherwise a build made in the workflow. Record the commit, runner image and result in the PR.
-* A peer needs no rendezvous server. Before its first start, write `RustDesk.toml` (`password`) and the `RustDesk2.toml` options `direct-server = 'Y'` and `custom-rendezvous-server = '127.0.0.1'`, so it does not register on the public server. Then connect a controller on the same runner to `127.0.0.1:21118`: a second RustDesk with `--connect 127.0.0.1:21118 --password <pw>`, or a small protocol client.
+* A peer needs no rendezvous server. Before its first start, write `MyDesk.toml` (`password`) and the `MyDesk2.toml` options `direct-server = 'Y'` and `custom-rendezvous-server = '127.0.0.1'`, so it does not register on the public server. Then connect a controller on the same runner to `127.0.0.1:21118`: a second MyDesk with `--connect 127.0.0.1:21118 --password <pw>`, or a small protocol client.
 * Script or configure on the runner any step that waits for a person, such as a UAC prompt, and say in the PR what you changed.
 * On `windows-2022` the job runs as `runneradmin` with a full administrator token, even through a scheduled task with the limited run level, and UAC consent needs no click (`ConsentPromptBehaviorAdmin = 0`). To test a standard user or an administrator with a split token, create local accounts with `New-LocalUser` (`net user` prompts for passwords over 14 characters) and start the app as that account with `CreateProcessWithLogonW`.
 * Logs and artifacts of a public repository are public. Use throwaway accounts and passwords, do not print IDs or tokens, and encrypt anything you have to take out.
@@ -238,7 +238,7 @@ Then translate that source into the file's target language (infer the language f
 
 * Only fill empty values. Never change keys, and never touch existing non-empty translations.
 * Preserve placeholders (`{}`) and escape sequences (`\n`, `\"`) exactly as in the source.
-* Do not translate brand or technical tokens: `RustDesk`, `Socks5`, `TLS`, `UAC`, `Wayland`, `X11`, `TCP`, `UDP`, `2FA`, `RDP`, `D3D`, etc.
+* Do not translate brand or technical tokens: `MyDesk`, `Socks5`, `TLS`, `UAC`, `Wayland`, `X11`, `TCP`, `UDP`, `2FA`, `RDP`, `D3D`, etc.
 * Copy URL values (e.g. `doc_*` keys) verbatim from `en.rs`.
 
 ### Adding new keys (feature work)

@@ -1,0 +1,11 @@
+[Desktop Entry]
+Name=MyDesk
+NoDisplay=true
+MimeType=x-scheme-handler/mydesk;
+TryExec=mydesk
+Exec=mydesk %u
+Icon=mydesk
+Terminal=false
+Type=Application
+StartupNotify=false
+StartupWMClass=mydesk

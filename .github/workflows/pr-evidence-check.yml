@@ -112,8 +112,8 @@ jobs:
               const POLICIES = ['17223', '17225'];
               const approval = heading(/^Feature approval/m).replace(/\[required for features\]\([^)]*\)/, '');
               const refs = [
-                ...approval.matchAll(/(?:#|rustdesk\/rustdesk\/discussions\/)(\d+)/g),
-                ...body.matchAll(/rustdesk\/rustdesk\/discussions\/(\d+)/g),
+                ...approval.matchAll(/(?:#|mydesk\/mydesk\/discussions\/)(\d+)/g),
+                ...body.matchAll(/mydesk\/mydesk\/discussions\/(\d+)/g),
               ].map(m => m[1]).filter(n => !POLICIES.includes(n));
               if (refs.length === 0) {
                 missing.push(`**Feature approval**: a link to the discussion where a maintainer approved this feature ([why](${APPROVAL_POLICY})).`);

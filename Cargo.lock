@@ -7060,7 +7060,7 @@ dependencies = [
 ]
 
 [[package]]
-name = "rustdesk"
+name = "mydesk"
 version = "1.5.5"
 dependencies = [
  "android-wakelock",
@@ -7177,7 +7177,7 @@ dependencies = [
 ]
 
 [[package]]
-name = "rustdesk-portable-packer"
+name = "mydesk-portable-packer"
 version = "1.5.5"
 dependencies = [
  "brotli",
