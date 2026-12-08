@@ -57,15 +57,49 @@ class _DesktopHomePageState extends State<DesktopHomePage>
   Widget build(BuildContext context) {
     super.build(context);
     final isIncomingOnly = bind.isIncomingOnly();
+    if (isIncomingOnly) {
+      // Compact window (incoming only): a single column with the ID card.
+      return _buildBlock(
+          child: Row(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [buildLeftPane(context)],
+      ));
+    }
+    // MyDesk layout: a dark band on top ("this computer" + "connect to
+    // another computer"), notices below it, then the computer list.
     return _buildBlock(
-        child: Row(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        buildLeftPane(context),
-        if (!isIncomingOnly) const VerticalDivider(width: 1),
-        if (!isIncomingOnly) Expanded(child: buildRightPane(context)),
-      ],
-    ));
+      child: ConnectionPage(
+        thisComputer:
+            bind.isOutgoingOnly() ? null : buildThisComputer(context),
+        notices: Obx(() => buildHelpCards(stateGlobal.updateUrl.value)),
+      ),
+    );
+  }
+
+  Widget buildThisComputer(BuildContext context) {
+    return ChangeNotifierProvider.value(
+      value: gFFI.serverModel,
+      child: Container(
+        width: 280,
+        padding: const EdgeInsets.fromLTRB(16, 12, 12, 12),
+        decoration: BoxDecoration(
+          color: MyTheme.sidebarCard,
+          border: Border.all(color: MyTheme.sidebarBorder),
+          borderRadius: BorderRadius.circular(10),
+        ),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            buildPresetPasswordWarning(),
+            buildIDBoard(context),
+            Container(height: 1, color: MyTheme.sidebarBorder)
+                .marginSymmetric(vertical: 10),
+            buildPasswordBoard(context),
+          ],
+        ),
+      ),
+    );
   }
 
   Widget _buildBlock({required Widget child}) {
@@ -600,91 +634,98 @@ class _DesktopHomePageState extends State<DesktopHomePage>
       }
     }
 
-    return Stack(
+    final isDark = Theme.of(context).brightness == Brightness.dark;
+    final bg = isDark ? MyTheme.sidebarCard : MyTheme.gray100;
+    final border = isDark ? MyTheme.sidebarBorder : MyTheme.gray200;
+    final fg = isDark ? Colors.white : MyTheme.gray900;
+    final fgMuted = isDark ? const Color(0xFFD4D4D4) : const Color(0xFF525252);
+    final compact = bind.isIncomingOnly();
+    final text = Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      mainAxisSize: MainAxisSize.min,
       children: [
-        Container(
-          margin: EdgeInsets.fromLTRB(16, marginTop, 16, 16),
-          padding: const EdgeInsets.all(14),
-          decoration: BoxDecoration(
-            color: MyTheme.sidebarCard,
-            border: Border.all(color: MyTheme.sidebarBorder),
-            borderRadius: BorderRadius.circular(12),
-          ),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              if (title.isNotEmpty)
-                Text(
-                  translate(title),
-                  style: const TextStyle(
-                      color: Colors.white,
-                      fontWeight: FontWeight.w600,
-                      fontSize: 13),
-                ).marginOnly(bottom: 8, right: 20),
-              if (content.isNotEmpty)
-                Row(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    const Icon(Icons.warning_amber_rounded,
-                            size: 18, color: Color(0xFFFDB022))
-                        .marginOnly(right: 10, top: 1),
-                    Expanded(
-                      child: Text(
-                        translate(content),
-                        style: const TextStyle(
-                            height: 1.5,
-                            color: Color(0xFFD0D5DD),
-                            fontSize: 12),
-                      ),
-                    ),
-                  ],
-                ).marginOnly(right: closeButton == true ? 20 : 0),
-              if (btnText.isNotEmpty)
-                SizedBox(
-                  width: double.infinity,
-                  height: 36,
-                  child: OutlinedButton(
-                    onPressed: onPressed,
-                    style: OutlinedButton.styleFrom(
-                      backgroundColor: Colors.transparent,
-                      foregroundColor: Colors.white,
-                      side: const BorderSide(color: Color(0xFF475467)),
-                      shape: RoundedRectangleBorder(
-                          borderRadius: BorderRadius.circular(8)),
-                    ),
-                    child: Text(translate(btnText),
-                        style: const TextStyle(
-                            fontSize: 13, fontWeight: FontWeight.w600)),
-                  ),
-                ).marginOnly(top: 12),
-              if (help != null)
-                InkWell(
-                  onTap: () async => await launchUrl(Uri.parse(link!)),
-                  child: Text(
-                    translate(help),
-                    style: const TextStyle(
-                        decoration: TextDecoration.underline,
-                        color: MyTheme.accentLight,
-                        fontSize: 12),
-                  ),
-                ).marginOnly(top: 8),
-            ],
-          ),
-        ),
-        if (closeButton != null && closeButton == true)
-          Positioned(
-            top: marginTop + 4,
-            right: 20,
-            child: IconButton(
-              icon: const Icon(Icons.close, color: MyTheme.textMuted, size: 16),
-              splashRadius: 14,
-              onPressed: closeCard,
-            ),
-          ),
+        if (title.isNotEmpty)
+          Text(translate(title),
+                  style: TextStyle(
+                      color: fg, fontWeight: FontWeight.w600, fontSize: 13))
+              .marginOnly(bottom: 2),
+        if (content.isNotEmpty)
+          Text(translate(content),
+              style: TextStyle(height: 1.45, color: fgMuted, fontSize: 12)),
+        if (help != null)
+          InkWell(
+            onTap: () async => await launchUrl(Uri.parse(link!)),
+            child: Text(translate(help),
+                style: const TextStyle(
+                    decoration: TextDecoration.underline,
+                    color: MyTheme.accent,
+                    fontSize: 12)),
+          ).marginOnly(top: 4),
       ],
     );
+    final button = btnText.isEmpty
+        ? null
+        : SizedBox(
+            height: 34,
+            child: ElevatedButton(
+              onPressed: onPressed,
+              style: ElevatedButton.styleFrom(
+                backgroundColor: MyTheme.accent,
+                foregroundColor: Colors.white,
+                elevation: 0,
+                padding: const EdgeInsets.symmetric(horizontal: 16),
+                shape: RoundedRectangleBorder(
+                    borderRadius: BorderRadius.circular(8)),
+              ),
+              child: Text(translate(btnText),
+                  style: const TextStyle(
+                      fontSize: 13, fontWeight: FontWeight.w600)),
+            ),
+          );
+    final close = closeButton == true
+        ? IconButton(
+            icon: Icon(Icons.close, color: fgMuted, size: 16),
+            splashRadius: 14,
+            tooltip: translate('Close'),
+            onPressed: closeCard,
+          )
+        : null;
+    const icon = Icon(Icons.error_outline_rounded,
+        size: 20, color: MyTheme.accent);
+    return Container(
+      margin: compact
+          ? EdgeInsets.fromLTRB(16, marginTop, 16, 16)
+          : const EdgeInsets.fromLTRB(28, 16, 28, 0),
+      padding: const EdgeInsets.fromLTRB(14, 12, 8, 12),
+      decoration: BoxDecoration(
+        color: bg,
+        border: Border.all(color: border),
+        borderRadius: BorderRadius.circular(10),
+      ),
+      child: compact
+          ? Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                  icon.marginOnly(right: 10),
+                  Expanded(child: text),
+                  if (close != null) close,
+                ]),
+                if (button != null)
+                  SizedBox(width: double.infinity, child: button)
+                      .marginOnly(top: 10, right: 6),
+              ],
+            )
+          : Row(
+              children: [
+                icon.marginOnly(right: 12),
+                Expanded(child: text),
+                if (button != null) button.marginOnly(left: 16, right: 6),
+                if (close != null) close,
+              ],
+            ),
+    );
   }
-
   @override
   void initState() {
     super.initState();

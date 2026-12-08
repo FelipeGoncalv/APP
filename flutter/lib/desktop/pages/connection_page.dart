@@ -5,7 +5,6 @@ import 'dart:convert';
 import 'dart:math';
 
 import 'package:flutter/material.dart';
-import 'package:flutter_hbb/common/widgets/connection_page_title.dart';
 import 'package:flutter_hbb/consts.dart';
 import 'package:flutter_hbb/desktop/widgets/popup_menu.dart';
 import 'package:flutter_hbb/models/state_model.dart';
@@ -187,7 +186,15 @@ class _OnlineStatusWidgetState extends State<OnlineStatusWidget> {
 
 /// Connection page for connecting to a remote peer.
 class ConnectionPage extends StatefulWidget {
-  const ConnectionPage({Key? key}) : super(key: key);
+  const ConnectionPage({Key? key, this.thisComputer, this.notices})
+      : super(key: key);
+
+  /// "This computer" card (ID and password) shown in the top band.
+  /// Null when the client is outgoing-only.
+  final Widget? thisComputer;
+
+  /// Notices (install, permissions, updates) shown under the top band.
+  final Widget? notices;
 
   @override
   State<ConnectionPage> createState() => _ConnectionPageState();
@@ -303,26 +310,83 @@ class _ConnectionPageState extends State<ConnectionPage>
   Widget build(BuildContext context) {
     final isOutgoingOnly = bind.isOutgoingOnly();
     return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
+        _buildTopBand(context),
+        if (widget.notices != null) widget.notices!,
         Expanded(
-            child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            _buildRemoteIDTextField(context).marginOnly(top: 28, right: 28),
-            const SizedBox(height: 20),
-            Expanded(child: PeerTabPage()),
-          ],
-        ).paddingOnly(left: 28.0)),
+          child: PeerTabPage().paddingOnly(left: 28, right: 16, top: 12),
+        ),
         if (!isOutgoingOnly) const Divider(height: 1),
         if (!isOutgoingOnly) OnlineStatusWidget()
       ],
     );
   }
 
-  bool get _isDark => Theme.of(context).brightness == Brightness.dark;
-  Color get _surface => _isDark ? const Color(0xFF1C2433) : Colors.white;
-  Color get _fieldBorder =>
-      _isDark ? const Color(0xFF344054) : const Color(0xFFD0D5DD);
+  // Surfaces inside the dark top band.
+  Color get _surface => MyTheme.sidebarCard;
+  Color get _fieldBorder => MyTheme.sidebarBorder;
+
+  Widget _bandLabel(String text) => Text(
+        text.toUpperCase(),
+        style: const TextStyle(
+            fontSize: 11,
+            fontWeight: FontWeight.w600,
+            letterSpacing: 1.2,
+            color: MyTheme.textMuted),
+      );
+
+  /// Dark band: "this computer" on the left, "connect to another computer"
+  /// on the right; stacked when the window is narrow.
+  Widget _buildTopBand(BuildContext context) {
+    final isDarkApp = Theme.of(context).brightness == Brightness.dark;
+    final remote = Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        _bandLabel(translate('Control Remote Desktop')).marginOnly(bottom: 10),
+        _buildRemoteIDTextField(context),
+      ],
+    );
+    return Theme(
+      data: MyTheme.darkTheme,
+      child: Container(
+        color: isDarkApp ? MyTheme.sidebarBgDark : MyTheme.sidebarBg,
+        padding: const EdgeInsets.fromLTRB(28, 20, 28, 24),
+        child: LayoutBuilder(builder: (context, constraints) {
+          final local = widget.thisComputer;
+          if (local == null) return remote;
+          final localCol = Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              _bandLabel(translate('Your Desktop')).marginOnly(bottom: 10),
+              local,
+            ],
+          );
+          if (constraints.maxWidth < 680) {
+            return Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [localCol, const SizedBox(height: 20), remote],
+            );
+          }
+          return Row(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              localCol,
+              Container(
+                width: 1,
+                height: 150,
+                margin: const EdgeInsets.fromLTRB(28, 22, 28, 0),
+                color: MyTheme.sidebarBorder,
+              ),
+              Expanded(child: remote),
+            ],
+          );
+        }),
+      ),
+    );
+  }
 
   Widget _quickAction(IconData icon, String label, VoidCallback onTap) {
     return SizedBox(
@@ -334,8 +398,7 @@ class _ConnectionPageState extends State<ConnectionPage>
             style: const TextStyle(fontSize: 13, fontWeight: FontWeight.w500)),
         style: OutlinedButton.styleFrom(
           backgroundColor: _surface,
-          foregroundColor:
-              _isDark ? const Color(0xFFD0D5DD) : const Color(0xFF344054),
+          foregroundColor: MyTheme.gray200,
           side: BorderSide(color: _fieldBorder),
           padding: const EdgeInsets.symmetric(horizontal: 12),
           shape:
@@ -403,31 +466,24 @@ class _ConnectionPageState extends State<ConnectionPage>
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            DefaultTextStyle.merge(
-              style: const TextStyle(
-                  fontSize: 22,
-                  fontWeight: FontWeight.w700,
-                  letterSpacing: -0.3),
-              child: getConnectionPageTitle(context, false),
-            ).marginOnly(bottom: 14),
             Row(
               children: [
                 Expanded(
                     child: Obx(() => Container(
                     height: 52,
                     decoration: BoxDecoration(
-                      color: _surface,
+                      color: Colors.white,
                       borderRadius: BorderRadius.circular(10),
                       border: Border.all(
                           width: 1.5,
                           color: _idInputFocused.value
                               ? MyTheme.accent
-                              : _fieldBorder),
+                              : Colors.white),
                     ),
                     padding: const EdgeInsets.only(left: 14),
                     child: Row(children: [
                       Icon(Icons.desktop_windows_outlined,
-                          size: 20, color: const Color(0xFF667085)),
+                          size: 20, color: MyTheme.gray500),
                       Expanded(
                     child: RawAutocomplete<Peer>(
                   optionsBuilder: (TextEditingValue textEditingValue) {
@@ -496,6 +552,7 @@ class _ConnectionPageState extends State<ConnectionPage>
                             fontFamily: MyTheme.monoFont,
                             fontSize: 18,
                             height: 1.4,
+                            color: MyTheme.gray900,
                           ),
                           maxLines: 1,
                           cursorColor: MyTheme.accent,
@@ -512,7 +569,7 @@ class _ConnectionPageState extends State<ConnectionPage>
                               hintStyle: const TextStyle(
                                   fontFamily: 'WorkSans',
                                   fontSize: 16,
-                                  color: Color(0xFF98A2B3)),
+                                  color: MyTheme.gray500),
                               contentPadding: const EdgeInsets.symmetric(
                                   horizontal: 10, vertical: 14)),
                           controller: fieldTextEditingController,

@@ -325,13 +325,14 @@ class ToolbarState {
 }
 
 class _ToolbarTheme {
-  static const Color blueColor = MyTheme.button;
-  static const Color hoverBlueColor = MyTheme.accent;
+  // MyDesk: neutral gray toolbar buttons; red is kept for ending the session.
+  static const Color blueColor = Color(0xFF404040);
+  static const Color hoverBlueColor = Color(0xFF262626);
   static Color inactiveColor = Colors.grey[800]!;
   static Color hoverInactiveColor = Colors.grey[850]!;
 
-  static const Color redColor = Colors.redAccent;
-  static const Color hoverRedColor = Colors.red;
+  static const Color redColor = MyTheme.accent;
+  static const Color hoverRedColor = MyTheme.accentHover;
   // kMinInteractiveDimension
   static const double height = 20.0;
   static const double dividerHeight = 12.0;

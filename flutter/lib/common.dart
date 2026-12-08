@@ -248,25 +248,35 @@ class ColorThemeExtension extends ThemeExtension<ColorThemeExtension> {
 class MyTheme {
   MyTheme._();
 
-  static const Color grayBg = Color(0xFFF2F4F7);
-  // MyDesk brand
-  static const Color accent = Color(0xFF0E7C6B);
-  static const Color accent50 = Color(0x770E7C6B);
-  static const Color accent80 = Color(0xAA0E7C6B);
-  static const Color accentLight = Color(0xFF5EDCC6);
-  static const Color sidebarBg = Color(0xFF101828);
-  static const Color sidebarBgDark = Color(0xFF0B1220);
-  static const Color sidebarCard = Color(0xFF1A2335);
-  static const Color sidebarBorder = Color(0xFF2A3548);
-  static const Color textMuted = Color(0xFF98A2B3);
+  static const Color grayBg = Color(0xFFF5F5F5);
+  // MyDesk brand: neutral grays + one red accent.
+  static const Color accent = Color(0xFFDC2626);
+  static const Color accent50 = Color(0x77DC2626);
+  static const Color accent80 = Color(0xAADC2626);
+  static const Color accentLight = Color(0xFFF87171);
+  static const Color accentHover = Color(0xFFB91C1C);
+  // Dark band ("hero") and its surfaces.
+  static const Color sidebarBg = Color(0xFF262626);
+  static const Color sidebarBgDark = Color(0xFF1A1A1A);
+  static const Color sidebarCard = Color(0xFF333333);
+  static const Color sidebarBorder = Color(0xFF404040);
+  static const Color textMuted = Color(0xFFA3A3A3);
+  // Neutral scale.
+  static const Color gray50 = Color(0xFFFAFAFA);
+  static const Color gray100 = Color(0xFFF5F5F5);
+  static const Color gray200 = Color(0xFFE5E5E5);
+  static const Color gray300 = Color(0xFFD4D4D4);
+  static const Color gray500 = Color(0xFF737373);
+  static const Color gray700 = Color(0xFF404040);
+  static const Color gray900 = Color(0xFF171717);
   static const String monoFont = 'Consolas';
   static const Color canvasColor = Color(0xFF212121);
   static const Color border = Color(0xFFCCCCCC);
-  static const Color idColor = Color(0xFF0E7C6B);
+  static const Color idColor = Color(0xFFDC2626);
   static const Color darkGray = Color.fromARGB(255, 148, 148, 148);
   static const Color cmIdColor = Color(0xFF21790B);
   static const Color dark = Colors.black87;
-  static const Color button = Color(0xFF0E7C6B);
+  static const Color button = Color(0xFFDC2626);
   static const Color hoverBorder = Color(0xFF999999);
 
   // ListTile
@@ -381,7 +391,7 @@ class MyTheme {
     // https://stackoverflow.com/questions/77537315/after-upgrading-to-flutter-3-16-the-app-bar-background-color-button-size-and
     useMaterial3: false,
     brightness: Brightness.light,
-    hoverColor: Color.fromARGB(255, 224, 224, 224),
+    hoverColor: Color(0xFFE5E5E5),
     scaffoldBackgroundColor: Colors.white,
     dialogBackgroundColor: Colors.white,
     appBarTheme: AppBarTheme(
@@ -479,9 +489,9 @@ class MyTheme {
   static ThemeData darkTheme = ThemeData(
     useMaterial3: false,
     brightness: Brightness.dark,
-    hoverColor: Color.fromARGB(255, 45, 46, 53),
-    scaffoldBackgroundColor: Color(0xFF111827),
-    dialogBackgroundColor: Color(0xFF141C2B),
+    hoverColor: Color(0xFF333333),
+    scaffoldBackgroundColor: Color(0xFF171717),
+    dialogBackgroundColor: Color(0xFF1F1F1F),
     appBarTheme: AppBarTheme(
       shadowColor: Colors.transparent,
     ),
@@ -491,14 +501,14 @@ class MyTheme {
         borderRadius: BorderRadius.circular(18.0),
         side: BorderSide(
           width: 1,
-          color: Color(0xFF24252B),
+          color: Color(0xFF262626),
         ),
       ),
     ),
     scrollbarTheme: scrollbarThemeDark,
     inputDecorationTheme: (isDesktop || isWebDesktop)
         ? InputDecorationTheme(
-            fillColor: Color(0xFF24252B),
+            fillColor: Color(0xFF262626),
             filled: true,
             isDense: true,
             border: OutlineInputBorder(
@@ -517,7 +527,7 @@ class MyTheme {
         color: accent80,
       ),
     ),
-    cardColor: Color(0xFF1C2433),
+    cardColor: Color(0xFF262626),
     visualDensity: VisualDensity.adaptivePlatformDensity,
     tabBarTheme: const TabBarTheme(
       labelColor: Colors.white70,
@@ -551,7 +561,7 @@ class MyTheme {
     ),
     outlinedButtonTheme: OutlinedButtonThemeData(
       style: OutlinedButton.styleFrom(
-        backgroundColor: Color(0xFF24252B),
+        backgroundColor: Color(0xFF262626),
         side: BorderSide(color: Colors.white12, width: 0.5),
         disabledForegroundColor: Colors.white70,
         foregroundColor: Colors.white70,
@@ -570,7 +580,7 @@ class MyTheme {
     colorScheme: ColorScheme.dark(
       primary: accentLight,
       secondary: accent,
-      background: Color(0xFF1C2433),
+      background: Color(0xFF262626),
     ),
     popupMenuTheme: PopupMenuThemeData(
         shape: RoundedRectangleBorder(
@@ -4016,8 +4026,8 @@ setResizable(bool resizable) {
 
 isOptionFixed(String key) => bind.mainIsOptionFixed(key: key);
 
-bool isViewCameraMenuHidden() =>
-    bind.mainGetBuildinOption(key: kOptionHideViewCameraMenu) == 'Y';
+// MyDesk: viewing the user's camera is disabled; hide every entry point.
+bool isViewCameraMenuHidden() => true;
 
 bool isTerminalMenuHidden() =>
     bind.mainGetBuildinOption(key: kOptionHideTerminalMenu) == 'Y';
