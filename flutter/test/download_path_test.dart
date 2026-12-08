@@ -9,7 +9,7 @@ import 'package:uuid/uuid.dart';
 
 final _sessionId = UuidValue('00000000-0000-4000-8000-000000000001');
 
-class _Binding extends Fake implements MyDeskImpl {
+class _Binding extends Fake implements MydeskImpl {
   final sent = <String>[];
   final created = <String>[];
   int nextId = 0;

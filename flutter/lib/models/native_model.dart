@@ -49,7 +49,7 @@ class PlatformFFI {
   // _homeDir is only needed for Android and IOS.
   String _homeDir = '';
   final _eventHandlers = <String, Map<String, HandleEvent>>{};
-  late MyDeskImpl _ffiBind;
+  late MydeskImpl _ffiBind;
   late String _appType;
   StreamEventHandler? _eventCallback;
 
@@ -58,9 +58,9 @@ class PlatformFFI {
   static final PlatformFFI instance = PlatformFFI._();
   final _toAndroidChannel = const MethodChannel('mChannel');
 
-  MyDeskImpl get ffiBind => _ffiBind;
+  MydeskImpl get ffiBind => _ffiBind;
   @visibleForTesting
-  void setBindingForTesting(MyDeskImpl binding) => _ffiBind = binding;
+  void setBindingForTesting(MydeskImpl binding) => _ffiBind = binding;
 
   F3? _session_get_rgba;
 
@@ -159,7 +159,7 @@ class PlatformFFI {
       } catch (e) {
         debugPrint('Failed to get documents directory: $e');
       }
-      _ffiBind = MyDeskImpl(dylib);
+      _ffiBind = MydeskImpl(dylib);
 
       if (isLinux) {
         if (isMain) {
@@ -261,7 +261,7 @@ class PlatformFFI {
   }
 
   /// Start listening to the Rust core's events and frames.
-  void _startListenEvent(MyDeskImpl mydeskImpl) {
+  void _startListenEvent(MydeskImpl mydeskImpl) {
     final appType =
         _appType == kAppTypeDesktopRemote ? '$_appType,$kWindowId' : _appType;
     var sink = mydeskImpl.startGlobalEventStream(appType: appType);
