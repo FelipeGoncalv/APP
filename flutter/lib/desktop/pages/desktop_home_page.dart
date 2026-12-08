@@ -75,7 +75,7 @@ class _DesktopHomePageState extends State<DesktopHomePage>
 
   Widget _buildSidePanel(BuildContext context) {
     return Container(
-      width: 280,
+      width: 220,
       decoration: const BoxDecoration(
         color: Colors.white,
         border: Border(right: BorderSide(color: MyTheme.gray200)),
@@ -97,17 +97,17 @@ class _DesktopHomePageState extends State<DesktopHomePage>
                       context,
                       label: translate('ID'),
                       controller: model.serverId,
-                      fontSize: 26,
-                      letterSpacing: 0.5,
+                      fontSize: 21,
+                      letterSpacing: 0,
                     ),
                     Container(height: 1, color: MyTheme.gray200)
-                        .marginSymmetric(vertical: 18),
+                        .marginSymmetric(vertical: 14),
                     _credential(
                       context,
                       label: translate('Password'),
                       controller: model.serverPasswd,
-                      fontSize: 22,
-                      letterSpacing: 3,
+                      fontSize: 19,
+                      letterSpacing: 2,
                       copyable: showOneTime,
                       action: showOneTime
                           ? _textAction(translate('Refresh Password'),
@@ -115,7 +115,7 @@ class _DesktopHomePageState extends State<DesktopHomePage>
                           : null,
                     ),
                   ],
-                ).paddingOnly(left: 24, top: 28, right: 24, bottom: 8);
+                ).paddingOnly(left: 18, top: 24, right: 18, bottom: 4);
               }),
             ),
             Obx(() => buildHelpCards(stateGlobal.updateUrl.value)),
@@ -588,7 +588,7 @@ class _DesktopHomePageState extends State<DesktopHomePage>
         : null;
     return Container(
       margin: compact
-          ? EdgeInsets.fromLTRB(16, marginTop, 16, 16)
+          ? EdgeInsets.fromLTRB(14, marginTop, 14, 14)
           : const EdgeInsets.fromLTRB(28, 16, 28, 0),
       padding: const EdgeInsets.fromLTRB(16, 10, 10, 10),
       decoration: BoxDecoration(

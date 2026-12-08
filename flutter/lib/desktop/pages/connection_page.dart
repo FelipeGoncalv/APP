@@ -411,7 +411,7 @@ class _ConnectionPageState extends State<ConnectionPage>
               children: [
                 Expanded(
                     child: Obx(() => Container(
-                    height: 52,
+                    height: 40,
                     decoration: BoxDecoration(
                       color: Colors.white,
                       borderRadius: BorderRadius.circular(2),
@@ -424,7 +424,7 @@ class _ConnectionPageState extends State<ConnectionPage>
                     padding: const EdgeInsets.only(left: 14),
                     child: Row(children: [
                       Icon(Icons.desktop_windows_outlined,
-                          size: 20, color: MyTheme.gray500),
+                          size: 18, color: MyTheme.gray500),
                       Expanded(
                     child: RawAutocomplete<Peer>(
                   optionsBuilder: (TextEditingValue textEditingValue) {
@@ -491,8 +491,8 @@ class _ConnectionPageState extends State<ConnectionPage>
                           focusNode: fieldFocusNode,
                           style: const TextStyle(
                             fontFamily: MyTheme.monoFont,
-                            fontSize: 18,
-                            height: 1.4,
+                            fontSize: 16,
+                            height: 1.3,
                             color: MyTheme.gray900,
                           ),
                           maxLines: 1,
@@ -509,10 +509,10 @@ class _ConnectionPageState extends State<ConnectionPage>
                                   : translate('Enter Remote ID'),
                               hintStyle: const TextStyle(
                                   fontFamily: 'WorkSans',
-                                  fontSize: 16,
+                                  fontSize: 14,
                                   color: MyTheme.gray500),
                               contentPadding: const EdgeInsets.symmetric(
-                                  horizontal: 10, vertical: 14)),
+                                  horizontal: 10, vertical: 10)),
                           controller: fieldTextEditingController,
                           inputFormatters: [IDTextInputFormatter()],
                           onChanged: (v) {
@@ -595,7 +595,7 @@ class _ConnectionPageState extends State<ConnectionPage>
                   ))),
                 const SizedBox(width: 10),
                 SizedBox(
-                  height: 52.0,
+                  height: 40.0,
                   child: ElevatedButton(
                     onPressed: () {
                       onConnect();
@@ -604,16 +604,16 @@ class _ConnectionPageState extends State<ConnectionPage>
                       backgroundColor: MyTheme.accent,
                       foregroundColor: Colors.white,
                       elevation: 0,
-                      padding: const EdgeInsets.symmetric(horizontal: 24),
+                      padding: const EdgeInsets.symmetric(horizontal: 20),
                       shape: RoundedRectangleBorder(
                           borderRadius: BorderRadius.circular(2)),
                     ),
                     child: Row(mainAxisSize: MainAxisSize.min, children: [
                       Text(translate("Connect"),
                           style: const TextStyle(
-                              fontSize: 15, fontWeight: FontWeight.w600)),
+                              fontSize: 14, fontWeight: FontWeight.w600)),
                       const SizedBox(width: 8),
-                      const Icon(Icons.arrow_forward_rounded, size: 18),
+                      const Icon(Icons.arrow_forward_rounded, size: 16),
                     ]),
                   ),
                 ),
