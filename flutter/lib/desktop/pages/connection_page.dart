@@ -13,7 +13,7 @@ import 'package:flutter_hbb/models/peer_model.dart';
 
 import '../../common.dart';
 import '../../common/formatter/id_formatter.dart';
-import '../../common/widgets/peer_tab_page.dart';
+import '../../common/widgets/peers_view.dart';
 import '../../common/widgets/autocomplete.dart';
 import '../../models/platform_model.dart';
 
@@ -183,15 +183,7 @@ class _OnlineStatusWidgetState extends State<OnlineStatusWidget> {
 
 /// Connection page for connecting to a remote peer.
 class ConnectionPage extends StatefulWidget {
-  const ConnectionPage({Key? key, this.thisComputer, this.notices})
-      : super(key: key);
-
-  /// "This computer" card (ID and password) shown in the top band.
-  /// Null when the client is outgoing-only.
-  final Widget? thisComputer;
-
-  /// Notices (install, permissions, updates) shown under the top band.
-  final Widget? notices;
+  const ConnectionPage({Key? key}) : super(key: key);
 
   @override
   State<ConnectionPage> createState() => _ConnectionPageState();
@@ -305,17 +297,43 @@ class _ConnectionPageState extends State<ConnectionPage>
   @override
   Widget build(BuildContext context) {
     final isOutgoingOnly = bind.isOutgoingOnly();
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.stretch,
-      children: [
-        _buildTopBand(context),
-        if (widget.notices != null) widget.notices!,
-        Expanded(
-          child: PeerTabPage().paddingOnly(left: 28, right: 16, top: 12),
-        ),
-        if (!isOutgoingOnly) const Divider(height: 1),
-        if (!isOutgoingOnly) OnlineStatusWidget()
-      ],
+    return Container(
+      color: Colors.white,
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          Padding(
+            padding: const EdgeInsets.fromLTRB(28, 24, 28, 20),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                _bandLabel(translate('Control Remote Desktop'))
+                    .marginOnly(bottom: 10),
+                _buildRemoteIDTextField(context),
+              ],
+            ),
+          ),
+          const Divider(height: 1, color: MyTheme.gray200),
+          Expanded(
+            child: SingleChildScrollView(
+              padding: const EdgeInsets.fromLTRB(28, 8, 16, 16),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  _section('Favorites', FavoritePeersView(shrinkWrap: true)),
+                  _section(
+                      'Discovered', DiscoveredPeersView(shrinkWrap: true)),
+                  _section(
+                      'Recent sessions', RecentPeersView(shrinkWrap: true)),
+                ],
+              ),
+            ),
+          ),
+          if (!isOutgoingOnly)
+            const Divider(height: 1, color: MyTheme.gray200),
+          if (!isOutgoingOnly) OnlineStatusWidget()
+        ],
+      ),
     );
   }
 
@@ -328,52 +346,23 @@ class _ConnectionPageState extends State<ConnectionPage>
             color: MyTheme.gray500),
       );
 
-  /// Dark band: "this computer" on the left, "connect to another computer"
-  /// on the right; stacked when the window is narrow.
-  Widget _buildTopBand(BuildContext context) {
-    final isDarkApp = Theme.of(context).brightness == Brightness.dark;
-    final remote = Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      mainAxisSize: MainAxisSize.min,
+  /// One block of the single-page computer list: a titled divider, then the
+  /// computers (or an empty hint).
+  Widget _section(String title, Widget peers) {
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        _bandLabel(translate('Control Remote Desktop')).marginOnly(bottom: 10),
-        _buildRemoteIDTextField(context),
+        Row(children: [
+          Text(translate(title),
+              style: const TextStyle(
+                  fontSize: 14,
+                  fontWeight: FontWeight.w600,
+                  color: MyTheme.gray900)),
+          const SizedBox(width: 12),
+          Expanded(child: Container(height: 1, color: MyTheme.gray200)),
+        ]).marginOnly(top: 16, bottom: 10, right: 12),
+        peers,
       ],
-    );
-    return Container(
-        decoration: BoxDecoration(
-          color: isDarkApp ? const Color(0xFF1F1F1F) : Colors.white,
-          border: Border(
-              bottom: BorderSide(
-                  color: isDarkApp ? MyTheme.gray700 : MyTheme.gray200)),
-        ),
-        padding: const EdgeInsets.fromLTRB(28, 20, 28, 24),
-        child: LayoutBuilder(builder: (context, constraints) {
-          final local = widget.thisComputer;
-          if (local == null) return remote;
-          final localCol = Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              _bandLabel(translate('Your Desktop')).marginOnly(bottom: 10),
-              local,
-            ],
-          );
-          if (constraints.maxWidth < 900) {
-            return Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [localCol, const SizedBox(height: 20), remote],
-            );
-          }
-          return Row(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              localCol,
-              const SizedBox(width: 40),
-              Expanded(child: remote),
-            ],
-          );
-        }),
     );
   }
 
@@ -407,7 +396,7 @@ class _ConnectionPageState extends State<ConnectionPage>
                     height: 52,
                     decoration: BoxDecoration(
                       color: Colors.white,
-                      borderRadius: BorderRadius.circular(10),
+                      borderRadius: BorderRadius.circular(2),
                       border: Border.all(
                           width: 1.5,
                           color: _idInputFocused.value
@@ -599,7 +588,7 @@ class _ConnectionPageState extends State<ConnectionPage>
                       elevation: 0,
                       padding: const EdgeInsets.symmetric(horizontal: 24),
                       shape: RoundedRectangleBorder(
-                          borderRadius: BorderRadius.circular(10)),
+                          borderRadius: BorderRadius.circular(2)),
                     ),
                     child: Row(mainAxisSize: MainAxisSize.min, children: [
                       Text(translate("Connect"),

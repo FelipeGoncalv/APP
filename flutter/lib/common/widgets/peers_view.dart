@@ -73,11 +73,16 @@ class _PeersView extends StatefulWidget {
   final PeerCardBuilder peerCardBuilder;
   final PeerTabIndex peerTabIndex;
 
+  /// MyDesk: laid out at its natural height (no own scrolling) so several
+  /// sections can share one scroll view on the home page.
+  final bool shrinkWrap;
+
   const _PeersView(
       {required this.peers,
       required this.peerCardBuilder,
       required this.peerTabIndex,
       this.peerFilter,
+      this.shrinkWrap = false,
       Key? key})
       : super(key: key);
 
@@ -185,6 +190,12 @@ class _PeersViewState extends State<_PeersView>
     return ChangeNotifierProvider<Peers>.value(
       value: widget.peers,
       child: Consumer<Peers>(builder: (context, peers, child) {
+        if (peers.peers.isEmpty && widget.shrinkWrap) {
+          return Text(
+            translate(_emptyMessages[widget.peers.loadEvent] ?? 'Empty'),
+            style: const TextStyle(fontSize: 13, color: MyTheme.gray500),
+          ).paddingSymmetric(vertical: 8);
+        }
         if (peers.peers.isEmpty) {
           gFFI.peerTabModel.setCurrentTabCachedPeers([]);
           return Center(
@@ -236,7 +247,9 @@ class _PeersViewState extends State<_PeersView>
           if (snapshot.hasData) {
             var peers = snapshot.data!;
             if (peers.length > 1000) peers = peers.sublist(0, 1000);
-            gFFI.peerTabModel.setCurrentTabCachedPeers(peers);
+            if (!widget.shrinkWrap) {
+              gFFI.peerTabModel.setCurrentTabCachedPeers(peers);
+            }
             buildOnePeer(Peer peer, bool isPortrait) {
               final visibilityChild = VisibilityDetector(
                 key: ValueKey(_cardId(peer.id)),
@@ -263,7 +276,20 @@ class _PeersViewState extends State<_PeersView>
             // We should avoid too many rebuilds. Win10(Some machines) on Flutter 3.19.6.
             // Continuous rebuilds of `ListView.builder` will cause memory leak.
             // Simple demo can reproduce this issue.
-            final Widget child = Obx(() => stateGlobal.isPortrait.isTrue
+            final Widget child = widget.shrinkWrap
+                ? Obx(() => peerCardUiType.value == PeerUiType.list
+                    ? Column(
+                        crossAxisAlignment: CrossAxisAlignment.stretch,
+                        children: peers
+                            .map((p) => buildOnePeer(p, false)
+                                .marginOnly(bottom: space / 2))
+                            .toList())
+                    : Wrap(
+                        spacing: space,
+                        runSpacing: space / 2,
+                        children:
+                            peers.map((p) => buildOnePeer(p, false)).toList()))
+                : Obx(() => stateGlobal.isPortrait.isTrue
                 ? ListView.builder(
                     itemCount: peers.length,
                     itemBuilder: (BuildContext context, int index) {
@@ -414,12 +440,14 @@ abstract class BasePeersView extends StatelessWidget {
   final PeerTabIndex peerTabIndex;
   final PeerFilter? peerFilter;
   final PeerCardBuilder peerCardBuilder;
+  final bool shrinkWrap;
 
   const BasePeersView({
     Key? key,
     required this.peerTabIndex,
     this.peerFilter,
     required this.peerCardBuilder,
+    this.shrinkWrap = false,
   }) : super(key: key);
 
   @override
@@ -446,15 +474,20 @@ abstract class BasePeersView extends StatelessWidget {
         peers: peers,
         peerFilter: peerFilter,
         peerCardBuilder: peerCardBuilder,
-        peerTabIndex: peerTabIndex);
+        peerTabIndex: peerTabIndex,
+        shrinkWrap: shrinkWrap);
   }
 }
 
 class RecentPeersView extends BasePeersView {
   RecentPeersView(
-      {Key? key, EdgeInsets? menuPadding, ScrollController? scrollController})
+      {Key? key,
+      EdgeInsets? menuPadding,
+      ScrollController? scrollController,
+      bool shrinkWrap = false})
       : super(
           key: key,
+          shrinkWrap: shrinkWrap,
           peerTabIndex: PeerTabIndex.recent,
           peerCardBuilder: (Peer peer) => RecentPeerCard(
             peer: peer,
@@ -472,9 +505,13 @@ class RecentPeersView extends BasePeersView {
 
 class FavoritePeersView extends BasePeersView {
   FavoritePeersView(
-      {Key? key, EdgeInsets? menuPadding, ScrollController? scrollController})
+      {Key? key,
+      EdgeInsets? menuPadding,
+      ScrollController? scrollController,
+      bool shrinkWrap = false})
       : super(
           key: key,
+          shrinkWrap: shrinkWrap,
           peerTabIndex: PeerTabIndex.fav,
           peerCardBuilder: (Peer peer) => FavoritePeerCard(
             peer: peer,
@@ -492,9 +529,13 @@ class FavoritePeersView extends BasePeersView {
 
 class DiscoveredPeersView extends BasePeersView {
   DiscoveredPeersView(
-      {Key? key, EdgeInsets? menuPadding, ScrollController? scrollController})
+      {Key? key,
+      EdgeInsets? menuPadding,
+      ScrollController? scrollController,
+      bool shrinkWrap = false})
       : super(
           key: key,
+          shrinkWrap: shrinkWrap,
           peerTabIndex: PeerTabIndex.lan,
           peerCardBuilder: (Peer peer) => DiscoveredPeerCard(
             peer: peer,

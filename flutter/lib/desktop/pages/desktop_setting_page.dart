@@ -416,7 +416,7 @@ class _GeneralState extends State<_General> {
       controller: scrollController,
       children: [
         if (!isWeb) service(),
-        theme(),
+        // MyDesk: light theme only, no theme setting.
         _Card(title: 'Language', children: [language()]),
         if (!isWeb) hwcodec(),
         // MyDesk: audio is disabled, no audio input device setting.

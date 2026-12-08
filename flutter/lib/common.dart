@@ -594,8 +594,9 @@ class MyTheme {
     ],
   );
 
+  // MyDesk: always the light theme, whatever the system or saved setting.
   static ThemeMode getThemeModePreference() {
-    return themeModeFromString(bind.mainGetLocalOption(key: kCommConfKeyTheme));
+    return ThemeMode.light;
   }
 
   static Future<void> changeDarkMode(ThemeMode mode) async {

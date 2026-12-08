@@ -60,13 +60,67 @@ class _DesktopHomePageState extends State<DesktopHomePage>
         children: [buildLeftPane(context)],
       ));
     }
-    // MyDesk layout: a dark band on top ("this computer" + "connect to
-    // another computer"), notices below it, then the computer list.
+    // MyDesk layout: white side panel (ID, password, install) on the left,
+    // ID field and the computer list on the right.
     return _buildBlock(
-      child: ConnectionPage(
-        thisComputer:
-            bind.isOutgoingOnly() ? null : buildThisComputer(context),
-        notices: Obx(() => buildHelpCards(stateGlobal.updateUrl.value)),
+      child: Row(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          if (!bind.isOutgoingOnly()) _buildSidePanel(context),
+          const Expanded(child: ConnectionPage()),
+        ],
+      ),
+    );
+  }
+
+  Widget _buildSidePanel(BuildContext context) {
+    return Container(
+      width: 280,
+      decoration: const BoxDecoration(
+        color: Colors.white,
+        border: Border(right: BorderSide(color: MyTheme.gray200)),
+      ),
+      child: SingleChildScrollView(
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            ChangeNotifierProvider.value(
+              value: gFFI.serverModel,
+              child: Consumer<ServerModel>(builder: (context, model, _) {
+                final showOneTime = model.approveMode != 'click' &&
+                    model.verificationMethod != kUsePermanentPassword;
+                return Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    buildPresetPasswordWarning(),
+                    _credential(
+                      context,
+                      label: translate('ID'),
+                      controller: model.serverId,
+                      fontSize: 26,
+                      letterSpacing: 0.5,
+                    ),
+                    Container(height: 1, color: MyTheme.gray200)
+                        .marginSymmetric(vertical: 18),
+                    _credential(
+                      context,
+                      label: translate('Password'),
+                      controller: model.serverPasswd,
+                      fontSize: 22,
+                      letterSpacing: 3,
+                      copyable: showOneTime,
+                      action: showOneTime
+                          ? _textAction(translate('Refresh Password'),
+                              () => bind.mainUpdateTemporaryPassword())
+                          : null,
+                    ),
+                  ],
+                ).paddingOnly(left: 24, top: 28, right: 24, bottom: 8);
+              }),
+            ),
+            Obx(() => buildHelpCards(stateGlobal.updateUrl.value)),
+          ],
+        ),
       ),
     );
   }
@@ -481,7 +535,7 @@ class _DesktopHomePageState extends State<DesktopHomePage>
     final border = isDark ? MyTheme.sidebarBorder : MyTheme.gray200;
     final fg = isDark ? Colors.white : MyTheme.gray900;
     final fgMuted = isDark ? const Color(0xFFD4D4D4) : const Color(0xFF525252);
-    final compact = bind.isIncomingOnly();
+    const compact = true;
     final text = Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       mainAxisSize: MainAxisSize.min,
