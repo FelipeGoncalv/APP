@@ -136,7 +136,9 @@ pub fn new() -> ServerPtr {
         services: HashMap::new(),
         id_count: hbb_common::rand::random::<i32>() % 1000 + 1000, // ensure positive
     };
-    server.add_service(Box::new(audio_service::new()));
+    // MyDesk: audio capture is disabled by design (enterprise use). The audio
+    // service is never registered, so no system sound or microphone is captured
+    // or sent to the controlling side; subscribing to it is a no-op.
     #[cfg(not(target_os = "ios"))]
     {
         server.add_service(Box::new(display_service::new()));

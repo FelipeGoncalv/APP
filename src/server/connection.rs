@@ -4252,12 +4252,14 @@ impl Connection<'_> {
                 }
                 Some(message::Union::VoiceCallRequest(request)) => {
                     if request.is_connect {
-                        self.voice_call_request_timestamp = Some(
-                            NonZeroI64::new(request.req_timestamp)
-                                .unwrap_or(NonZeroI64::new(get_time()).unwrap()),
-                        );
-                        // Notify the connection manager.
-                        self.send_to_cm(Data::VoiceCallIncoming);
+                        // MyDesk: voice calls (microphone capture) are disabled.
+                        // Reject at once, without prompting the local user.
+                        let ts = if request.req_timestamp != 0 {
+                            request.req_timestamp
+                        } else {
+                            get_time()
+                        };
+                        self.send(new_voice_call_response(ts, false)).await;
                     } else {
                         self.close_voice_call().await;
                     }

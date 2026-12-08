@@ -878,9 +878,8 @@ class MainService : Service() {
         if (mediaProjectionForegroundService) {
             serviceType = serviceType or ServiceInfo.FOREGROUND_SERVICE_TYPE_MEDIA_PROJECTION
         }
-        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R && microphoneForegroundService) {
-            serviceType = serviceType or ServiceInfo.FOREGROUND_SERVICE_TYPE_MICROPHONE
-        }
+        // MyDesk: audio capture is disabled, so never request the microphone
+        // foreground-service type (its permission is not declared).
         return serviceType
     }
 

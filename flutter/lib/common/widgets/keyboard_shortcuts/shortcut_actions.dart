@@ -114,7 +114,6 @@ final List<KeyboardShortcutActionGroup> kKeyboardShortcutActionGroups = [
         kShortcutActionToggleZoomCursor, 'Zoom cursor'),
     KeyboardShortcutActionEntry(
         kShortcutActionToggleQualityMonitor, 'Show quality monitor'),
-    KeyboardShortcutActionEntry(kShortcutActionToggleMute, 'Mute'),
     KeyboardShortcutActionEntry(
         kShortcutActionToggleEnableFileCopyPaste, 'Enable file copy and paste'),
     KeyboardShortcutActionEntry(
@@ -162,7 +161,6 @@ final List<KeyboardShortcutActionGroup> kKeyboardShortcutActionGroups = [
   ]),
   KeyboardShortcutActionGroup('Chat', [
     KeyboardShortcutActionEntry(kShortcutActionToggleChat, 'Text chat'),
-    KeyboardShortcutActionEntry(kShortcutActionToggleVoiceCall, 'Voice call'),
   ]),
   // "Other" collects single-icon toolbar buttons that have no dropdown
   // (Pin, Close), plus actions with no toolbar entry at all (Fullscreen —
