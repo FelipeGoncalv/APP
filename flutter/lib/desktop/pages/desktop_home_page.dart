@@ -5,13 +5,9 @@ import 'dart:convert';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_hbb/common.dart';
-import 'package:flutter_hbb/common/widgets/animated_rotation_widget.dart';
 import 'package:flutter_hbb/common/widgets/custom_password.dart';
 import 'package:flutter_hbb/consts.dart';
 import 'package:flutter_hbb/desktop/pages/connection_page.dart';
-import 'package:flutter_hbb/desktop/pages/desktop_setting_page.dart';
-import 'package:flutter_hbb/desktop/pages/desktop_tab_page.dart';
-import 'package:flutter_hbb/desktop/widgets/update_progress.dart';
 import 'package:flutter_hbb/models/platform_model.dart';
 import 'package:flutter_hbb/models/server_model.dart';
 import 'package:flutter_hbb/models/state_model.dart';
@@ -48,7 +44,6 @@ class _DesktopHomePageState extends State<DesktopHomePage>
   Timer? _updateTimer;
   bool isCardClosed = false;
 
-  final RxBool _editHover = false.obs;
   final RxBool _block = false.obs;
 
   final GlobalKey _childKey = GlobalKey();
@@ -76,29 +71,138 @@ class _DesktopHomePageState extends State<DesktopHomePage>
     );
   }
 
-  Widget buildThisComputer(BuildContext context) {
+  /// "This computer" card: ID and one-time password side by side (stacked
+  /// when [vertical]). Clicking a value copies it.
+  Widget buildThisComputer(BuildContext context, {bool vertical = false}) {
     return ChangeNotifierProvider.value(
       value: gFFI.serverModel,
-      child: Container(
-        width: 280,
-        padding: const EdgeInsets.fromLTRB(16, 12, 12, 12),
-        decoration: BoxDecoration(
-          color: MyTheme.sidebarCard,
-          border: Border.all(color: MyTheme.sidebarBorder),
-          borderRadius: BorderRadius.circular(10),
+      child: Consumer<ServerModel>(builder: (context, model, _) {
+        final isDark = Theme.of(context).brightness == Brightness.dark;
+        final border = isDark ? MyTheme.gray700 : MyTheme.gray200;
+        final showOneTime = model.approveMode != 'click' &&
+            model.verificationMethod != kUsePermanentPassword;
+        final idPart = _credential(
+          context,
+          label: translate('ID'),
+          controller: model.serverId,
+          fontSize: 26,
+          letterSpacing: 0.5,
+        );
+        final pwPart = _credential(
+          context,
+          label: translate('One-time Password'),
+          controller: model.serverPasswd,
+          fontSize: 22,
+          letterSpacing: 3,
+          copyable: showOneTime,
+          action: showOneTime
+              ? _textAction(translate('Refresh Password'),
+                  () => bind.mainUpdateTemporaryPassword())
+              : null,
+        );
+        return Container(
+          padding: const EdgeInsets.fromLTRB(20, 16, 24, 16),
+          decoration: BoxDecoration(
+            color: isDark ? const Color(0xFF262626) : Colors.white,
+            border: Border.all(color: border),
+            borderRadius: BorderRadius.circular(12),
+            boxShadow: isDark
+                ? null
+                : const [
+                    BoxShadow(
+                        color: Color(0x0F000000),
+                        blurRadius: 10,
+                        offset: Offset(0, 2))
+                  ],
+          ),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              buildPresetPasswordWarning(),
+              vertical
+                  ? Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        idPart,
+                        Container(height: 1, color: border)
+                            .marginSymmetric(vertical: 14),
+                        pwPart,
+                      ],
+                    )
+                  : Row(
+                      mainAxisSize: MainAxisSize.min,
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        idPart,
+                        Container(width: 1, height: 64, color: border)
+                            .marginSymmetric(horizontal: 24),
+                        pwPart,
+                      ],
+                    ),
+            ],
+          ),
+        );
+      }),
+    );
+  }
+
+  Widget _credential(BuildContext context,
+      {required String label,
+      required TextEditingController controller,
+      required double fontSize,
+      double letterSpacing = 0,
+      bool copyable = true,
+      Widget? action}) {
+    final isDark = Theme.of(context).brightness == Brightness.dark;
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        Text(label,
+            style: const TextStyle(fontSize: 12, color: MyTheme.gray500)),
+        const SizedBox(height: 4),
+        ValueListenableBuilder<TextEditingValue>(
+          valueListenable: controller,
+          builder: (context, value, _) {
+            final text = Text(
+              value.text,
+              style: TextStyle(
+                fontFamily: MyTheme.monoFont,
+                fontSize: fontSize,
+                fontWeight: FontWeight.w700,
+                letterSpacing: letterSpacing,
+                color: isDark ? Colors.white : MyTheme.gray900,
+              ),
+            );
+            if (!copyable) return text;
+            return Tooltip(
+              message: translate('Copy'),
+              child: InkWell(
+                borderRadius: BorderRadius.circular(6),
+                onTap: () {
+                  Clipboard.setData(ClipboardData(text: value.text));
+                  showToast(translate('Copied'));
+                },
+                child: text,
+              ),
+            );
+          },
         ),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            buildPresetPasswordWarning(),
-            buildIDBoard(context),
-            Container(height: 1, color: MyTheme.sidebarBorder)
-                .marginSymmetric(vertical: 10),
-            buildPasswordBoard(context),
-          ],
-        ),
-      ),
+        if (action != null) action.marginOnly(top: 6),
+      ],
+    );
+  }
+
+  Widget _textAction(String label, VoidCallback onTap) {
+    return InkWell(
+      onTap: onTap,
+      borderRadius: BorderRadius.circular(4),
+      child: Text(label,
+          style: const TextStyle(
+              fontSize: 12,
+              fontWeight: FontWeight.w600,
+              color: MyTheme.accent)),
     );
   }
 
@@ -107,11 +211,11 @@ class _DesktopHomePageState extends State<DesktopHomePage>
         block: _block, mask: true, use: canBeBlocked, child: child);
   }
 
+  /// Compact window (incoming-only client): one light column.
   Widget buildLeftPane(BuildContext context) {
     final isIncomingOnly = bind.isIncomingOnly();
     final isOutgoingOnly = bind.isOutgoingOnly();
     final children = <Widget>[
-      if (!isOutgoingOnly) buildPresetPasswordWarning(),
       if (bind.isCustomClient())
         Align(
           alignment: Alignment.center,
@@ -122,7 +226,9 @@ class _DesktopHomePageState extends State<DesktopHomePage>
         child: loadLogo(),
       ),
       buildTip(context),
-      if (!isOutgoingOnly) buildCredentialsCard(context),
+      if (!isOutgoingOnly)
+        buildThisComputer(context, vertical: true)
+            .marginSymmetric(horizontal: 16),
       FutureBuilder<Widget>(
         future: Future.value(
             Obx(() => buildHelpCards(stateGlobal.updateUrl.value))),
@@ -156,269 +262,29 @@ class _DesktopHomePageState extends State<DesktopHomePage>
         ).marginOnly(bottom: 6, right: 6)
       ]);
     }
-    // The sidebar is always dark (MyDesk brand), whatever the app theme.
-    final isDarkApp = Theme.of(context).brightness == Brightness.dark;
-    final textColor = Colors.white;
-    return Theme(
-      data: MyTheme.darkTheme,
-      child: ChangeNotifierProvider.value(
-      value: gFFI.serverModel,
-      child: Container(
-        width: 280.0,
-        color: isDarkApp ? MyTheme.sidebarBgDark : MyTheme.sidebarBg,
-        child: Stack(
-          children: [
-            Column(
-              children: [
-                SingleChildScrollView(
-                  controller: _leftPaneScrollController,
-                  child: Column(
-                    key: _childKey,
-                    children: children,
-                  ),
-                ),
-                Expanded(child: Container())
-              ],
-            ),
-            if (isOutgoingOnly)
-              Positioned(
-                bottom: 6,
-                left: 12,
-                child: Align(
-                  alignment: Alignment.centerLeft,
-                  child: InkWell(
-                    child: Obx(
-                      () => Icon(
-                        Icons.settings,
-                        color: _editHover.value
-                            ? textColor
-                            : Colors.grey.withOpacity(0.5),
-                        size: 22,
-                      ),
-                    ),
-                    onTap: () => {
-                      if (DesktopSettingPage.tabKeys.isNotEmpty)
-                        {
-                          DesktopSettingPage.switch2page(
-                              DesktopSettingPage.tabKeys[0])
-                        }
-                    },
-                    onHover: (value) => _editHover.value = value,
-                  ),
-                ),
-              )
-          ],
-        ),
-      ),
-    ),
-    );
-  }
-
-  buildRightPane(BuildContext context) {
     return Container(
+      width: 280.0,
       color: Theme.of(context).scaffoldBackgroundColor,
-      child: ConnectionPage(),
-    );
-  }
-
-  Widget _sidebarIconBox(IconData icon) {
-    return Container(
-      width: 34,
-      height: 34,
-      decoration: BoxDecoration(
-        color: MyTheme.sidebarBg,
-        border: Border.all(color: Color(0xFF344054)),
-        borderRadius: BorderRadius.circular(8),
-      ),
-      child: Icon(icon, size: 16, color: Color(0xFFD0D5DD)),
-    );
-  }
-
-  Widget _sidebarIconButton(IconData icon, String tooltip, VoidCallback onTap) {
-    return Tooltip(
-      message: translate(tooltip),
-      child: InkWell(
-        borderRadius: BorderRadius.circular(8),
-        onTap: onTap,
-        child: _sidebarIconBox(icon),
-      ),
-    );
-  }
-
-  Widget _sidebarLabel(String text) {
-    return Text(
-      text,
-      style: const TextStyle(fontSize: 12, color: MyTheme.textMuted),
-    );
-  }
-
-  Widget buildCredentialsCard(BuildContext context) {
-    return Container(
-      margin: const EdgeInsets.fromLTRB(16, 8, 16, 8),
-      padding: const EdgeInsets.fromLTRB(16, 12, 12, 12),
-      decoration: BoxDecoration(
-        color: MyTheme.sidebarCard,
-        border: Border.all(color: MyTheme.sidebarBorder),
-        borderRadius: BorderRadius.circular(12),
-      ),
       child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          buildIDBoard(context),
-          Container(height: 1, color: MyTheme.sidebarBorder)
-              .marginSymmetric(vertical: 12),
-          buildPasswordBoard(context),
+          SingleChildScrollView(
+            controller: _leftPaneScrollController,
+            child: Column(
+              key: _childKey,
+              children: children,
+            ),
+          ),
+          Expanded(child: Container())
         ],
       ),
     );
   }
 
-  buildIDBoard(BuildContext context) {
-    final model = gFFI.serverModel;
-    void copyId() {
-      Clipboard.setData(ClipboardData(text: model.serverId.text));
-      showToast(translate("Copied"));
-    }
-
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        Row(
-          mainAxisAlignment: MainAxisAlignment.spaceBetween,
-          children: [
-            _sidebarLabel(translate("ID")),
-            buildPopupMenu(context),
-          ],
-        ),
-        Row(
-          children: [
-            Expanded(
-              child: GestureDetector(
-                onDoubleTap: copyId,
-                child: TextFormField(
-                  controller: model.serverId,
-                  readOnly: true,
-                  decoration: const InputDecoration(
-                    border: InputBorder.none,
-                    filled: false,
-                    isDense: true,
-                    contentPadding: EdgeInsets.symmetric(vertical: 6),
-                  ),
-                  style: const TextStyle(
-                    fontFamily: MyTheme.monoFont,
-                    fontSize: 22,
-                    fontWeight: FontWeight.w600,
-                    color: Colors.white,
-                  ),
-                ).workaroundFreezeLinuxMint(),
-              ),
-            ),
-            _sidebarIconButton(Icons.copy_rounded, 'Copy', copyId),
-          ],
-        ),
-      ],
-    );
-  }
-
-  Widget buildPopupMenu(BuildContext context) {
-    RxBool hover = false.obs;
-    return InkWell(
-      onTap: DesktopTabPage.onAddSetting,
-      borderRadius: BorderRadius.circular(6),
-      child: Tooltip(
-        message: translate('Settings'),
-        child: Obx(
-          () => Container(
-            width: 26,
-            height: 26,
-            decoration: BoxDecoration(
-              color: hover.value ? MyTheme.sidebarBorder : Colors.transparent,
-              borderRadius: BorderRadius.circular(6),
-            ),
-            child: Icon(
-              Icons.more_horiz,
-              size: 18,
-              color: hover.value ? Colors.white : MyTheme.textMuted,
-            ),
-          ),
-        ),
-      ),
-      onHover: (value) => hover.value = value,
-    );
-  }
-
-  buildPasswordBoard(BuildContext context) {
-    return ChangeNotifierProvider.value(
-        value: gFFI.serverModel,
-        child: Consumer<ServerModel>(
-          builder: (context, model, child) {
-            return buildPasswordBoard2(context, model);
-          },
-        ));
-  }
-
-  buildPasswordBoard2(BuildContext context, ServerModel model) {
-    final showOneTime = model.approveMode != 'click' &&
-        model.verificationMethod != kUsePermanentPassword;
-    void copyPassword() {
-      if (showOneTime) {
-        Clipboard.setData(ClipboardData(text: model.serverPasswd.text));
-        showToast(translate("Copied"));
-      }
-    }
-
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        _sidebarLabel(translate("One-time Password")).marginOnly(bottom: 2),
-        Row(
-          children: [
-            Expanded(
-              child: GestureDetector(
-                onDoubleTap: copyPassword,
-                child: TextFormField(
-                  controller: model.serverPasswd,
-                  readOnly: true,
-                  decoration: const InputDecoration(
-                    border: InputBorder.none,
-                    filled: false,
-                    isDense: true,
-                    contentPadding: EdgeInsets.symmetric(vertical: 6),
-                  ),
-                  style: const TextStyle(
-                    fontFamily: MyTheme.monoFont,
-                    fontSize: 18,
-                    fontWeight: FontWeight.w600,
-                    letterSpacing: 2,
-                    color: Colors.white,
-                  ),
-                ).workaroundFreezeLinuxMint(),
-              ),
-            ),
-            if (showOneTime)
-              Tooltip(
-                message: translate('Refresh Password'),
-                child: AnimatedRotationWidget(
-                  onPressed: () => bind.mainUpdateTemporaryPassword(),
-                  child: _sidebarIconBox(Icons.refresh_rounded),
-                ),
-              ).marginOnly(left: 6),
-            if (!bind.isDisableSettings())
-              _sidebarIconButton(
-                Icons.edit_outlined,
-                'Change Password',
-                () => DesktopSettingPage.switch2page(SettingsTabKey.safety),
-              ).marginOnly(left: 6),
-          ],
-        ),
-      ],
-    );
-  }
-
   buildTip(BuildContext context) {
     final isOutgoingOnly = bind.isOutgoingOnly();
+    final isDark = Theme.of(context).brightness == Brightness.dark;
     return Padding(
-      padding: const EdgeInsets.fromLTRB(20, 24, 20, 12),
+      padding: const EdgeInsets.fromLTRB(20, 20, 20, 12),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
@@ -428,21 +294,22 @@ class _DesktopHomePageState extends State<DesktopHomePage>
               style: const TextStyle(
                 fontSize: 11,
                 fontWeight: FontWeight.w600,
-                letterSpacing: 1,
-                color: MyTheme.textMuted,
+                letterSpacing: 1.2,
+                color: MyTheme.gray500,
               ),
             ).marginOnly(bottom: 6),
           Text(
             translate(isOutgoingOnly ? "outgoing_only_desk_tip" : "desk_tip"),
             overflow: TextOverflow.clip,
-            style: const TextStyle(
-                fontSize: 13, height: 1.4, color: Color(0xFFD0D5DD)),
+            style: TextStyle(
+                fontSize: 13,
+                height: 1.4,
+                color: isDark ? MyTheme.gray300 : const Color(0xFF525252)),
           ),
         ],
       ),
     );
   }
-
   Widget buildHelpCards(String updateUrl) {
     if (isWindows &&
         !bind.isDisableInstallation() &&
@@ -455,32 +322,7 @@ class _DesktopHomePageState extends State<DesktopHomePage>
         await start_service(true);
       });
     }
-    if (!bind.isCustomClient() &&
-        updateUrl.isNotEmpty &&
-        !isCardClosed &&
-        bind.mainUriPrefixSync().contains('mydesk')) {
-      final isToUpdate = (isWindows || isMacOS) && bind.mainIsInstalled();
-      String btnText = isToUpdate ? 'Update' : 'Download';
-      GestureTapCallback onPressed = () async {
-        final Uri url = Uri.parse('https://rustdesk.com/download');
-        await launchUrl(url);
-      };
-      if (isToUpdate) {
-        onPressed = () {
-          handleUpdate(updateUrl);
-        };
-      }
-      return buildInstallCard(
-          "Status",
-          "${translate("new-version-of-{${bind.mainGetAppNameSync()}}-tip")} (${bind.mainGetNewVersion()}).",
-          btnText,
-          onPressed,
-          closeButton: true,
-          help: isToUpdate ? 'Changelog' : null,
-          link: isToUpdate
-              ? 'https://github.com/rustdesk/rustdesk/releases/tag/${bind.mainGetNewVersion()}'
-              : null);
-    }
+    // MyDesk: no update banner; the upstream check points at RustDesk releases.
     if (systemError.isNotEmpty) {
       return buildInstallCard("", systemError, "", () {});
     }
@@ -651,7 +493,7 @@ class _DesktopHomePageState extends State<DesktopHomePage>
               .marginOnly(bottom: 2),
         if (content.isNotEmpty)
           Text(translate(content),
-              style: TextStyle(height: 1.45, color: fgMuted, fontSize: 12)),
+              style: TextStyle(height: 1.45, color: fg, fontSize: 13)),
         if (help != null)
           InkWell(
             onTap: () async => await launchUrl(Uri.parse(link!)),
@@ -690,13 +532,11 @@ class _DesktopHomePageState extends State<DesktopHomePage>
             onPressed: closeCard,
           )
         : null;
-    const icon = Icon(Icons.error_outline_rounded,
-        size: 20, color: MyTheme.accent);
     return Container(
       margin: compact
           ? EdgeInsets.fromLTRB(16, marginTop, 16, 16)
           : const EdgeInsets.fromLTRB(28, 16, 28, 0),
-      padding: const EdgeInsets.fromLTRB(14, 12, 8, 12),
+      padding: const EdgeInsets.fromLTRB(16, 10, 10, 10),
       decoration: BoxDecoration(
         color: bg,
         border: Border.all(color: border),
@@ -707,7 +547,6 @@ class _DesktopHomePageState extends State<DesktopHomePage>
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                  icon.marginOnly(right: 10),
                   Expanded(child: text),
                   if (close != null) close,
                 ]),
@@ -718,7 +557,6 @@ class _DesktopHomePageState extends State<DesktopHomePage>
             )
           : Row(
               children: [
-                icon.marginOnly(right: 12),
                 Expanded(child: text),
                 if (button != null) button.marginOnly(left: 16, right: 6),
                 if (close != null) close,

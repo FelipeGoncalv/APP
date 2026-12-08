@@ -33,7 +33,7 @@ pub static ref T: std::collections::HashMap<&'static str, &'static str> =
         ("Insert Lock", "Insert lock"),
         ("Set Password", "Set password"),
         ("OS Password", "OS password"),
-        ("install_tip", "Due to UAC, MyDesk can not work properly as the remote side in some cases. To avoid UAC, please click the button below to install MyDesk to the system."),
+        ("install_tip", "Install MyDesk on this computer"),
         ("config_acc", "In order to control your Desktop remotely, you need to grant MyDesk \"Accessibility\" permissions."),
         ("config_screen", "In order to access your Desktop remotely, you need to grant MyDesk \"Screen Recording\" permissions."),
         ("Installation Path", "Installation path"),
