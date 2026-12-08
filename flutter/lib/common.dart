@@ -248,17 +248,25 @@ class ColorThemeExtension extends ThemeExtension<ColorThemeExtension> {
 class MyTheme {
   MyTheme._();
 
-  static const Color grayBg = Color(0xFFEFEFF2);
-  static const Color accent = Color(0xFF0071FF);
-  static const Color accent50 = Color(0x770071FF);
-  static const Color accent80 = Color(0xAA0071FF);
+  static const Color grayBg = Color(0xFFF2F4F7);
+  // MyDesk brand
+  static const Color accent = Color(0xFF0E7C6B);
+  static const Color accent50 = Color(0x770E7C6B);
+  static const Color accent80 = Color(0xAA0E7C6B);
+  static const Color accentLight = Color(0xFF5EDCC6);
+  static const Color sidebarBg = Color(0xFF101828);
+  static const Color sidebarBgDark = Color(0xFF0B1220);
+  static const Color sidebarCard = Color(0xFF1A2335);
+  static const Color sidebarBorder = Color(0xFF2A3548);
+  static const Color textMuted = Color(0xFF98A2B3);
+  static const String monoFont = 'Consolas';
   static const Color canvasColor = Color(0xFF212121);
   static const Color border = Color(0xFFCCCCCC);
-  static const Color idColor = Color(0xFF00B6F0);
+  static const Color idColor = Color(0xFF0E7C6B);
   static const Color darkGray = Color.fromARGB(255, 148, 148, 148);
   static const Color cmIdColor = Color(0xFF21790B);
   static const Color dark = Colors.black87;
-  static const Color button = Color(0xFF2C8CFF);
+  static const Color button = Color(0xFF0E7C6B);
   static const Color hoverBorder = Color(0xFF999999);
 
   // ListTile
@@ -452,7 +460,7 @@ class MyTheme {
         style:
             MenuStyle(backgroundColor: MaterialStatePropertyAll(Colors.white))),
     colorScheme: ColorScheme.light(
-        primary: Colors.blue, secondary: accent, background: grayBg),
+        primary: accent, secondary: accent, background: grayBg),
     popupMenuTheme: PopupMenuThemeData(
         color: Colors.white,
         shape: RoundedRectangleBorder(
@@ -472,8 +480,8 @@ class MyTheme {
     useMaterial3: false,
     brightness: Brightness.dark,
     hoverColor: Color.fromARGB(255, 45, 46, 53),
-    scaffoldBackgroundColor: Color(0xFF18191E),
-    dialogBackgroundColor: Color(0xFF18191E),
+    scaffoldBackgroundColor: Color(0xFF111827),
+    dialogBackgroundColor: Color(0xFF141C2B),
     appBarTheme: AppBarTheme(
       shadowColor: Colors.transparent,
     ),
@@ -509,7 +517,7 @@ class MyTheme {
         color: accent80,
       ),
     ),
-    cardColor: Color(0xFF24252B),
+    cardColor: Color(0xFF1C2433),
     visualDensity: VisualDensity.adaptivePlatformDensity,
     tabBarTheme: const TabBarTheme(
       labelColor: Colors.white70,
@@ -560,9 +568,9 @@ class MyTheme {
         style: MenuStyle(
             backgroundColor: MaterialStatePropertyAll(Color(0xFF121212)))),
     colorScheme: ColorScheme.dark(
-      primary: Colors.blue,
+      primary: accentLight,
       secondary: accent,
-      background: Color(0xFF24252B),
+      background: Color(0xFF1C2433),
     ),
     popupMenuTheme: PopupMenuThemeData(
         shape: RoundedRectangleBorder(
