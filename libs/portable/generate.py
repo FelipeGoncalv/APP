@@ -58,7 +58,7 @@ def write_package_metadata(md5_table: dict, output_folder: str, exe: str):
 
 def write_blob(md5_table: dict, output_path: str, exe: str):
     with open(output_path, "wb") as f:
-        f.write("mydesk".encode(encoding=encoding))
+        f.write("mydeskpk".encode(encoding=encoding))  # 8-byte identifier, see bin_reader.rs
         for path in md5_table.keys():
             (compressed_data, md5_code) = md5_table[path]
             data_length = len(compressed_data)
@@ -73,7 +73,7 @@ def write_blob(md5_table: dict, output_path: str, exe: str):
             # md5 code
             f.write(md5_code)
         # end
-        f.write("mydesk".encode(encoding=encoding))
+        f.write("mydeskpk".encode(encoding=encoding))  # 8-byte identifier, see bin_reader.rs
         # executable
         f.write(exe.encode(encoding='utf-8'))
     print(f"Metadata has been written to {output_path}")

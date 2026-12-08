@@ -1,3 +1,5 @@
 /target
 *.exe
 *.bin
+Runner.res
+app_metadata.toml

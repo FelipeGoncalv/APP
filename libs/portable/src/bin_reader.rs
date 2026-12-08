@@ -16,7 +16,7 @@ const PACKAGE_RESOURCE_NAME: &str = "RDPKG";
 
 // 4bytes
 const LENGTH: usize = 4;
-const IDENTIFIER: &[u8] = b"mydesk";
+const IDENTIFIER: &[u8] = b"mydeskpk"; // must be IDENTIFIER_LENGTH (8) bytes
 const IDENTIFIER_LENGTH: usize = 8;
 const MD5_LENGTH: usize = 32;
 const BUF_SIZE: usize = 4096;
