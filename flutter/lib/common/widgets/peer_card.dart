@@ -48,7 +48,7 @@ class _PeerCard extends StatefulWidget {
 class _PeerCardState extends State<_PeerCard>
     with AutomaticKeepAliveClientMixin {
   var _menuPos = RelativeRect.fill;
-  final double _cardRadius = 2;
+  final double _cardRadius = 12;
   final double _tileRadius = 2;
   final double _borderWidth = 2;
 
@@ -281,6 +281,8 @@ class _PeerCardState extends State<_PeerCard>
     );
   }
 
+  /// MyDesk grid card: a red-tinted OS badge, then the computer's name over
+  /// its online state and ID, with the menu on the right.
   Widget _buildPeerCard(
       BuildContext context, Peer peer, Rx<BoxDecoration?> deco) {
     hideUsernameOnCard ??=
@@ -288,101 +290,81 @@ class _PeerCardState extends State<_PeerCard>
     final name = hideUsernameOnCard == true
         ? peer.hostname
         : '${peer.username}${peer.username.isNotEmpty && peer.hostname.isNotEmpty ? '@' : ''}${peer.hostname}';
-    final child = Card(
-      color: Colors.transparent,
-      elevation: 0,
-      margin: EdgeInsets.zero,
-      // to-do: memory leak here, more investigation needed.
-      // Continuous rebuilds of `Obx()` will cause memory leak here.
-      // The simple demo does not have this issue.
-      child: Obx(
-        () => Container(
-          foregroundDecoration: deco.value,
-          child: ClipRRect(
-            borderRadius: BorderRadius.circular(_cardRadius - _borderWidth),
-            child: Column(
-              mainAxisSize: MainAxisSize.min,
-              mainAxisAlignment: MainAxisAlignment.center,
-              children: [
-                Expanded(
-                  child: Container(
-                    color: str2color('${peer.id}${peer.platform}', 0x7f),
-                    child: Row(
-                      children: [
-                        Expanded(
-                          child: Column(
-                            crossAxisAlignment: CrossAxisAlignment.center,
-                            children: [
-                              Container(
-                                padding: const EdgeInsets.all(4),
-                                child:
-                                    getPlatformImage(peer.platform, size: 32),
-                              ),
-                              Row(
-                                children: [
-                                  Expanded(
-                                    child: Tooltip(
-                                      message: name,
-                                      waitDuration: const Duration(seconds: 1),
-                                      child: Text(
-                                        name,
-                                        style: const TextStyle(
-                                            color: Colors.white70,
-                                            fontSize: 12),
-                                        textAlign: TextAlign.center,
-                                        overflow: TextOverflow.ellipsis,
-                                      ),
-                                    ),
-                                  ),
-                                ],
-                              ),
-                              if (_showNote(peer))
-                                Row(
-                                  children: [
-                                    Expanded(
-                                        child: Tooltip(
-                                      message: peer.note,
-                                      waitDuration: const Duration(seconds: 1),
-                                      child: Text(
-                                        peer.note,
-                                        style: const TextStyle(
-                                            color: Colors.white38,
-                                            fontSize: 10),
-                                        textAlign: TextAlign.center,
-                                        overflow: TextOverflow.ellipsis,
-                                      ),
-                                    ))
-                                  ],
-                                ),
-                            ],
-                          ).paddingOnly(top: 4.0, left: 4.0, right: 4.0),
-                        ),
-                      ],
+    final title = peer.alias.isNotEmpty
+        ? peer.alias
+        : (name.isNotEmpty ? name : formatID(peer.id));
+    final child = Obx(
+      () => Container(
+        foregroundDecoration: deco.value,
+        padding: const EdgeInsets.fromLTRB(12, 10, 4, 10),
+        decoration: BoxDecoration(
+          color: Colors.white,
+          border: Border.all(color: MyTheme.gray200),
+          borderRadius: BorderRadius.circular(_cardRadius),
+        ),
+        child: Row(
+          children: [
+            Container(
+              width: 44,
+              height: 44,
+              alignment: Alignment.center,
+              decoration: BoxDecoration(
+                color: const Color(0xFFFEE2E2),
+                borderRadius: BorderRadius.circular(10),
+              ),
+              child: ColorFiltered(
+                colorFilter:
+                    const ColorFilter.mode(MyTheme.accent, BlendMode.srcIn),
+                child: getPlatformImage(peer.platform, size: 22),
+              ),
+            ),
+            const SizedBox(width: 12),
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                mainAxisAlignment: MainAxisAlignment.center,
+                children: [
+                  Tooltip(
+                    message: name,
+                    waitDuration: const Duration(seconds: 1),
+                    child: Text(
+                      title,
+                      overflow: TextOverflow.ellipsis,
+                      style: const TextStyle(
+                          fontSize: 14,
+                          fontWeight: FontWeight.w600,
+                          color: MyTheme.gray900),
                     ),
                   ),
-                ),
-                Container(
-                  color: Theme.of(context).colorScheme.background,
-                  child: Row(
-                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                    children: [
-                      Expanded(
-                          child: Row(children: [
-                        getOnline(8, peer.online),
-                        Expanded(
-                            child: Text(
-                          peer.alias.isEmpty ? formatID(peer.id) : peer.alias,
-                          overflow: TextOverflow.ellipsis,
-                          style: Theme.of(context).textTheme.titleSmall,
-                        )),
-                      ]).paddingSymmetric(vertical: 8)),
-                      checkBoxOrActionMoreLandscape(peer, isTile: false),
-                    ],
-                  ).paddingSymmetric(horizontal: 12.0),
-                )
-              ],
+                  const SizedBox(height: 3),
+                  Row(children: [
+                    getOnline(6, peer.online),
+                    Flexible(
+                      child: Text(
+                        formatID(peer.id),
+                        overflow: TextOverflow.ellipsis,
+                        style: const TextStyle(
+                            fontFamily: MyTheme.monoFont,
+                            fontSize: 12,
+                            color: MyTheme.gray500),
+                      ),
+                    ),
+                    if (_shouldBuildPasswordIcon(peer))
+                      const Icon(Icons.key, size: 12, color: MyTheme.gray500)
+                          .marginOnly(left: 6),
+                  ]),
+                  if (_showNote(peer))
+                    Text(
+                      peer.note,
+                      overflow: TextOverflow.ellipsis,
+                      style: const TextStyle(
+                          fontSize: 11, color: MyTheme.gray500),
+                    ),
+                ],
+              ),
             ),
-          ),
+            checkBoxOrActionMoreLandscape(peer, isTile: false),
+          ],
         ),
       ),
     );
@@ -396,15 +378,9 @@ class _PeerCardState extends State<_PeerCard>
           : '',
       child: Stack(children: [
         child,
-        if (_shouldBuildPasswordIcon(peer))
-          Positioned(
-            top: 4,
-            left: 12,
-            child: Icon(Icons.key, size: 12, color: Colors.white),
-          ),
         if (colors.isNotEmpty)
           Positioned(
-            top: 4,
+            top: 6,
             right: 12,
             child: CustomPaint(
               painter: TagPainter(radius: 4, colors: colors),
@@ -413,7 +389,6 @@ class _PeerCardState extends State<_PeerCard>
       ]),
     );
   }
-
   List _frontN<T>(List list, int n) {
     if (list.length <= n) {
       return list;

@@ -79,7 +79,7 @@ class _DesktopHomePageState extends State<DesktopHomePage>
         final showOneTime = model.approveMode != 'click' &&
             model.verificationMethod != kUsePermanentPassword;
         return Container(
-          padding: const EdgeInsets.fromLTRB(20, 16, 16, 16),
+          padding: const EdgeInsets.fromLTRB(20, 16, 20, 16),
           decoration: BoxDecoration(
             color: Colors.white,
             border: Border.all(color: MyTheme.gray200),

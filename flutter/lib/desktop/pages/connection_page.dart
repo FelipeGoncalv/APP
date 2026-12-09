@@ -373,16 +373,14 @@ class _ConnectionPageState extends State<ConnectionPage>
                     children: [
                       Expanded(
                           flex: 2,
-                          child: ConstrainedBox(
-                              constraints:
-                                  const BoxConstraints(minHeight: 150),
+                          child: SizedBox(
+                              height: 164,
                               child: widget.thisComputer!)),
                       const SizedBox(width: 10),
                       Expanded(
                           flex: 3,
-                          child: ConstrainedBox(
-                              constraints:
-                                  const BoxConstraints(minHeight: 150),
+                          child: SizedBox(
+                              height: 164,
                               child: connectCard)),
                     ],
                   ),

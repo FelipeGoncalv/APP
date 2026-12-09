@@ -340,7 +340,7 @@ class _PeersViewState extends State<_PeersView>
                                 .toList()))
                     : LayoutBuilder(builder: (context, constraints) {
                         // Narrow cards that fill the full row width.
-                        const minWidth = 150.0;
+                        const minWidth = 230.0;
                         var columns = ((constraints.maxWidth + space) /
                                 (minWidth + space))
                             .floor();
@@ -350,7 +350,7 @@ class _PeersViewState extends State<_PeersView>
                                 columns -
                             0.01;
                         final height =
-                            peerCardUiType.value == PeerUiType.grid ? 112.0 : 42.0;
+                            peerCardUiType.value == PeerUiType.grid ? 68.0 : 42.0;
                         return _limitRows(
                             peers,
                             columns,
