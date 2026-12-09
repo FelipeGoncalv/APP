@@ -66,7 +66,6 @@ class _DesktopHomePageState extends State<DesktopHomePage>
       child: ConnectionPage(
         thisComputer:
             bind.isOutgoingOnly() ? null : _buildThisComputerCard(context),
-        helpCards: Obx(() => buildHelpCards(stateGlobal.updateUrl.value)),
       ),
     );
   }

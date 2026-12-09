@@ -365,7 +365,7 @@ class _ConnectionPageState extends State<ConnectionPage>
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
           Padding(
-            padding: const EdgeInsets.fromLTRB(24, 20, 24, 0),
+            padding: const EdgeInsets.fromLTRB(12, 12, 12, 0),
             child: widget.thisComputer == null
                 ? connectCard
                 : Row(
@@ -377,7 +377,7 @@ class _ConnectionPageState extends State<ConnectionPage>
                               constraints:
                                   const BoxConstraints(minHeight: 150),
                               child: widget.thisComputer!)),
-                      const SizedBox(width: 16),
+                      const SizedBox(width: 10),
                       Expanded(
                           flex: 3,
                           child: ConstrainedBox(
@@ -390,10 +390,8 @@ class _ConnectionPageState extends State<ConnectionPage>
           if (widget.helpCards != null)
             widget.helpCards!.marginOnly(left: 10, right: 10),
           Expanded(
-            child: _card(
-              margin: const EdgeInsets.fromLTRB(24, 16, 24, 16),
-              child: SingleChildScrollView(
-                padding: const EdgeInsets.fromLTRB(20, 4, 12, 16),
+            child: SingleChildScrollView(
+                padding: const EdgeInsets.fromLTRB(12, 0, 12, 12),
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.stretch,
                   children: [
@@ -407,7 +405,6 @@ class _ConnectionPageState extends State<ConnectionPage>
                   ],
                 ),
               ),
-            ),
           ),
           if (!isOutgoingOnly)
             Container(
