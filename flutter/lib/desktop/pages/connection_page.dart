@@ -314,13 +314,14 @@ class _ConnectionPageState extends State<ConnectionPage>
       padding: const EdgeInsets.fromLTRB(20, 16, 20, 16),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
-        mainAxisSize: MainAxisSize.min,
+        mainAxisAlignment: MainAxisAlignment.center,
         children: [
-          Text(translate('Control Remote Desktop'),
+          Text(translate('Control Remote Desktop').toUpperCase(),
               style: const TextStyle(
-                  fontSize: 14,
+                  fontSize: 11,
                   fontWeight: FontWeight.w600,
-                  color: MyTheme.gray900)),
+                  letterSpacing: 1,
+                  color: MyTheme.gray500)),
           const SizedBox(height: 10),
           _buildRemoteIDTextField(context),
           const SizedBox(height: 10),
@@ -335,7 +336,7 @@ class _ConnectionPageState extends State<ConnectionPage>
                     foregroundColor: Colors.white,
                     elevation: 0,
                     shape: RoundedRectangleBorder(
-                        borderRadius: BorderRadius.circular(10)),
+                        borderRadius: BorderRadius.zero),
                   ),
                   child: Text(translate('Connect'),
                       style: const TextStyle(
@@ -357,7 +358,7 @@ class _ConnectionPageState extends State<ConnectionPage>
                   side: const BorderSide(color: _kLine, width: 1.5),
                   padding: const EdgeInsets.symmetric(horizontal: 16),
                   shape: RoundedRectangleBorder(
-                      borderRadius: BorderRadius.circular(10)),
+                      borderRadius: BorderRadius.zero),
                 ),
               ),
             ),
@@ -380,13 +381,13 @@ class _ConnectionPageState extends State<ConnectionPage>
                       Expanded(
                           flex: 2,
                           child: SizedBox(
-                              height: 164,
+                              height: 172,
                               child: widget.thisComputer!)),
                       const SizedBox(width: 10),
                       Expanded(
                           flex: 3,
                           child: SizedBox(
-                              height: 164,
+                              height: 172,
                               child: connectCard)),
                     ],
                   ),
@@ -437,7 +438,7 @@ class _ConnectionPageState extends State<ConnectionPage>
       decoration: BoxDecoration(
         color: Colors.white,
         border: Border.all(color: _kLine),
-        borderRadius: BorderRadius.circular(16),
+        borderRadius: BorderRadius.zero,
       ),
       child: child,
     );
@@ -450,7 +451,7 @@ class _ConnectionPageState extends State<ConnectionPage>
       return Tooltip(
         message: translate(tip),
         child: InkWell(
-          borderRadius: BorderRadius.circular(6),
+          borderRadius: BorderRadius.zero,
           onTap: () async {
             peerCardUiType.value = type;
             await bind.setLocalFlutterOption(
@@ -463,7 +464,7 @@ class _ConnectionPageState extends State<ConnectionPage>
               color: selected ? Colors.white : Colors.transparent,
               border: Border.all(
                   color: selected ? _kLine : Colors.transparent),
-              borderRadius: BorderRadius.circular(6),
+              borderRadius: BorderRadius.zero,
             ),
             child: Icon(icon,
                 size: 17,
@@ -542,7 +543,7 @@ class _ConnectionPageState extends State<ConnectionPage>
                     height: 46,
                     decoration: BoxDecoration(
                       color: const Color(0xFFFAFAFA),
-                      borderRadius: BorderRadius.circular(10),
+                      borderRadius: BorderRadius.zero,
                       border: Border.all(
                           width: 1.5,
                           color: _idInputFocused.value

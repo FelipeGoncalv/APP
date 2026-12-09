@@ -836,5 +836,6 @@ pub static ref T: std::collections::HashMap<&'static str, &'static str> =
         ("Remote terminal access requires an active desktop session", "Para acceder al terminal de forma remota se necesita una sesión de escritorio activa"),
         ("History", "Historial"),
         ("Show all", "Mostrar todos"),
+        ("Copy", "Copiar"),
     ].iter().cloned().collect();
 }

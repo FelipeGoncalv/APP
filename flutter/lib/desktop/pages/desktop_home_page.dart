@@ -70,8 +70,8 @@ class _DesktopHomePageState extends State<DesktopHomePage>
     );
   }
 
-  /// Light card with this computer's ID and password; the password's copy and
-  /// refresh buttons sit right after it.
+  /// Light, square card with this computer's ID and password; the password's
+  /// copy and refresh buttons sit under it.
   Widget _buildThisComputerCard(BuildContext context) {
     return ChangeNotifierProvider.value(
       value: gFFI.serverModel,
@@ -79,38 +79,37 @@ class _DesktopHomePageState extends State<DesktopHomePage>
         final showOneTime = model.approveMode != 'click' &&
             model.verificationMethod != kUsePermanentPassword;
         return Container(
-          padding: const EdgeInsets.fromLTRB(20, 12, 20, 12),
+          padding: const EdgeInsets.fromLTRB(20, 14, 20, 14),
           decoration: BoxDecoration(
             color: Colors.white,
             border: Border.all(color: MyTheme.gray200),
-            borderRadius: BorderRadius.circular(16),
           ),
           child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
+            crossAxisAlignment: CrossAxisAlignment.stretch,
             mainAxisAlignment: MainAxisAlignment.center,
             children: [
               buildPresetPasswordWarning(),
               _cardValue(translate('ID'), model.serverId,
                   fontSize: 24, letterSpacing: 0.5),
-              const SizedBox(height: 8),
+              Container(height: 1, color: MyTheme.gray200)
+                  .marginSymmetric(vertical: 9),
               _cardValue(
                 translate('Password'),
                 model.serverPasswd,
-                fontSize: 20,
+                fontSize: 22,
                 letterSpacing: 3,
                 copyable: false,
               ),
               if (showOneTime)
                 Row(
-                  mainAxisSize: MainAxisSize.min,
                   children: [
-                    _cardIconButton(
-                        Icons.copy_rounded, translate('Copy to clipboard'), () {
+                    _cardButton(Icons.copy_rounded, translate('Copy'), () {
                       Clipboard.setData(
                           ClipboardData(text: model.serverPasswd.text));
                       showToast(translate('Copied'));
                     }),
-                    _cardIconButton(Icons.refresh_rounded,
+                    const SizedBox(width: 6),
+                    _cardButton(Icons.refresh_rounded,
                         translate('Refresh Password'),
                         () => bind.mainUpdateTemporaryPassword()),
                   ],
@@ -125,73 +124,70 @@ class _DesktopHomePageState extends State<DesktopHomePage>
   Widget _cardValue(String label, TextEditingController controller,
       {required double fontSize,
       double letterSpacing = 0,
-      bool copyable = true,
-      List<Widget> trailing = const []}) {
+      bool copyable = true}) {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       mainAxisSize: MainAxisSize.min,
       children: [
-        Text(label,
-            style: const TextStyle(fontSize: 12, color: MyTheme.gray500)),
-        const SizedBox(height: 2),
-        Row(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            ValueListenableBuilder<TextEditingValue>(
-              valueListenable: controller,
-              builder: (context, value, _) {
-                final text = Text(
-                  value.text,
-                  style: TextStyle(
-                    fontFamily: MyTheme.monoFont,
-                    fontSize: fontSize,
-                    fontWeight: FontWeight.w700,
-                    letterSpacing: letterSpacing,
-                    color: MyTheme.gray900,
-                  ),
-                );
-                if (!copyable) return text;
-                return Tooltip(
-                  message: translate('Copy to clipboard'),
-                  child: InkWell(
-                    borderRadius: BorderRadius.circular(6),
-                    onTap: () {
-                      Clipboard.setData(ClipboardData(text: value.text));
-                      showToast(translate('Copied'));
-                    },
-                    child: text,
-                  ),
-                );
-              },
-            ),
-            if (trailing.isNotEmpty) const SizedBox(width: 8),
-            ...trailing,
-          ],
+        Text(label.toUpperCase(),
+            style: const TextStyle(
+                fontSize: 11,
+                fontWeight: FontWeight.w600,
+                letterSpacing: 1,
+                color: MyTheme.gray500)),
+        const SizedBox(height: 3),
+        ValueListenableBuilder<TextEditingValue>(
+          valueListenable: controller,
+          builder: (context, value, _) {
+            final text = Text(
+              value.text,
+              style: TextStyle(
+                fontFamily: MyTheme.monoFont,
+                fontSize: fontSize,
+                fontWeight: FontWeight.w700,
+                letterSpacing: letterSpacing,
+                color: MyTheme.gray900,
+              ),
+            );
+            if (!copyable) return text;
+            return Tooltip(
+              message: translate('Copy to clipboard'),
+              child: InkWell(
+                onTap: () {
+                  Clipboard.setData(ClipboardData(text: value.text));
+                  showToast(translate('Copied'));
+                },
+                child: text,
+              ),
+            );
+          },
         ),
       ],
     );
   }
 
-  Widget _cardIconButton(IconData icon, String tooltip, VoidCallback onTap) {
-    return Tooltip(
-      message: tooltip,
-      child: InkWell(
-        onTap: onTap,
-        borderRadius: BorderRadius.circular(8),
-        child: Container(
-          width: 32,
-          height: 32,
-          margin: const EdgeInsets.only(right: 6),
-          decoration: BoxDecoration(
-            color: MyTheme.gray100,
-            borderRadius: BorderRadius.circular(8),
-          ),
-          child: Icon(icon, size: 16, color: MyTheme.accent),
+  Widget _cardButton(IconData icon, String label, VoidCallback onTap) {
+    return InkWell(
+      onTap: onTap,
+      child: Container(
+        height: 28,
+        padding: const EdgeInsets.symmetric(horizontal: 10),
+        decoration: BoxDecoration(
+          color: MyTheme.gray50,
+          border: Border.all(color: MyTheme.gray200),
         ),
+        child: Row(mainAxisSize: MainAxisSize.min, children: [
+          Icon(icon, size: 14, color: MyTheme.accent),
+          const SizedBox(width: 6),
+          Text(label,
+              style: const TextStyle(
+                  fontSize: 12,
+                  fontWeight: FontWeight.w600,
+                  color: MyTheme.gray900)),
+        ]),
       ),
     );
   }
-
   /// "This computer" card: ID and one-time password side by side (stacked
   /// when [vertical]). Clicking a value copies it.
   Widget buildThisComputer(BuildContext context, {bool vertical = false}) {
