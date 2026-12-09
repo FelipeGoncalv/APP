@@ -305,7 +305,7 @@ class _ConnectionPageState extends State<ConnectionPage>
   Widget build(BuildContext context) {
     final isOutgoingOnly = bind.isOutgoingOnly();
     final connectCard = _card(
-      padding: const EdgeInsets.fromLTRB(24, 20, 24, 20),
+      padding: const EdgeInsets.fromLTRB(20, 16, 20, 16),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         mainAxisSize: MainAxisSize.min,
@@ -315,9 +315,9 @@ class _ConnectionPageState extends State<ConnectionPage>
                   fontSize: 14,
                   fontWeight: FontWeight.w600,
                   color: MyTheme.gray900)),
-          const SizedBox(height: 14),
+          const SizedBox(height: 10),
           _buildRemoteIDTextField(context),
-          const SizedBox(height: 12),
+          const SizedBox(height: 10),
           Row(children: [
             Expanded(
               child: SizedBox(
@@ -372,15 +372,17 @@ class _ConnectionPageState extends State<ConnectionPage>
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
                       Expanded(
+                          flex: 2,
                           child: ConstrainedBox(
                               constraints:
-                                  const BoxConstraints(minHeight: 184),
+                                  const BoxConstraints(minHeight: 150),
                               child: widget.thisComputer!)),
                       const SizedBox(width: 16),
                       Expanded(
+                          flex: 3,
                           child: ConstrainedBox(
                               constraints:
-                                  const BoxConstraints(minHeight: 184),
+                                  const BoxConstraints(minHeight: 150),
                               child: connectCard)),
                     ],
                   ),
@@ -390,18 +392,20 @@ class _ConnectionPageState extends State<ConnectionPage>
           Expanded(
             child: _card(
               margin: const EdgeInsets.fromLTRB(24, 16, 24, 16),
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.stretch,
-                children: [
-                  Obx(() => _buildTabBar()),
-                  const Divider(height: 1, color: _kLine),
-                  Expanded(
-                    child: SingleChildScrollView(
-                      padding: const EdgeInsets.fromLTRB(16, 12, 8, 16),
-                      child: Obx(() => _buildTabContent()),
-                    ),
-                  ),
-                ],
+              child: SingleChildScrollView(
+                padding: const EdgeInsets.fromLTRB(20, 4, 12, 16),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: [
+                    _sectionTitle('Discovered'),
+                    Obx(() => DiscoveredPeersView(
+                        shrinkWrap: true,
+                        maxRows: _showAllDiscovered.value ? null : 2,
+                        onShowAll: () => _showAllDiscovered.value = true)),
+                    _sectionTitle('History'),
+                    _buildHistory(),
+                  ],
+                ),
               ),
             ),
           ),
@@ -415,10 +419,10 @@ class _ConnectionPageState extends State<ConnectionPage>
     );
   }
 
-  static const Color _kPageBg = Color(0xFFF1F5F4);
-  static const Color _kLine = Color(0xFFDCE5E3);
+  static const Color _kPageBg = Color(0xFFF5F5F5);
+  static const Color _kLine = Color(0xFFE5E5E5);
 
-  final RxInt _tab = 0.obs;
+  final RxBool _showAllDiscovered = false.obs;
 
   Widget _card(
       {required Widget child, EdgeInsets? padding, EdgeInsets? margin}) {
@@ -435,69 +439,34 @@ class _ConnectionPageState extends State<ConnectionPage>
     );
   }
 
-  Widget _buildTabBar() {
-    const tabs = ['History', 'Favorites', 'Discovered'];
-    return SizedBox(
-      height: 48,
-      child: Row(
-        children: [
-          for (var i = 0; i < tabs.length; i++)
-            InkWell(
-              onTap: () => _tab.value = i,
-              child: Container(
-                padding: const EdgeInsets.symmetric(horizontal: 18),
-                alignment: Alignment.center,
-                decoration: BoxDecoration(
-                  border: Border(
-                    bottom: BorderSide(
-                        width: 2,
-                        color: _tab.value == i
-                            ? MyTheme.accent
-                            : Colors.transparent),
-                  ),
-                ),
-                child: Text(translate(tabs[i]),
-                    style: TextStyle(
-                        fontSize: 14,
-                        fontWeight: _tab.value == i
-                            ? FontWeight.w600
-                            : FontWeight.w400,
-                        color: _tab.value == i
-                            ? MyTheme.gray900
-                            : MyTheme.gray500)),
-              ),
-            ),
-        ],
-      ),
-    );
+  Widget _sectionTitle(String title) {
+    return Text(translate(title),
+            style: const TextStyle(
+                fontSize: 14,
+                fontWeight: FontWeight.w600,
+                color: MyTheme.gray900))
+        .marginOnly(top: 16, bottom: 10);
   }
 
-  Widget _buildTabContent() {
-    switch (_tab.value) {
-      case 1:
-        return FavoritePeersView(shrinkWrap: true);
-      case 2:
-        return DiscoveredPeersView(shrinkWrap: true);
-      default:
-        return Column(
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          children: [
-            FavoritePeersView(shrinkWrap: true),
-            // Favorites are listed (starred) above; keep them out of the
-            // history below.
-            AnimatedBuilder(
-              animation: gFFI.favoritePeersModel,
-              builder: (context, _) {
-                final favIds =
-                    gFFI.favoritePeersModel.peers.map((p) => p.id).toSet();
-                return RecentPeersView(
-                    shrinkWrap: true,
-                    peerFilter: (p) => !favIds.contains(p.id));
-              },
-            ),
-          ],
-        );
-    }
+  /// Favorites (starred) first, then the rest of the recent sessions.
+  Widget _buildHistory() {
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        FavoritePeersView(shrinkWrap: true),
+        // Favorites are listed (starred) above; keep them out of the
+        // history below.
+        AnimatedBuilder(
+          animation: gFFI.favoritePeersModel,
+          builder: (context, _) {
+            final favIds =
+                gFFI.favoritePeersModel.peers.map((p) => p.id).toSet();
+            return RecentPeersView(
+                shrinkWrap: true, peerFilter: (p) => !favIds.contains(p.id));
+          },
+        ),
+      ],
+    );
   }
 
   /// Callback for the connect button.
@@ -529,7 +498,7 @@ class _ConnectionPageState extends State<ConnectionPage>
                     child: Obx(() => Container(
                     height: 46,
                     decoration: BoxDecoration(
-                      color: const Color(0xFFF8FBFA),
+                      color: const Color(0xFFFAFAFA),
                       borderRadius: BorderRadius.circular(10),
                       border: Border.all(
                           width: 1.5,

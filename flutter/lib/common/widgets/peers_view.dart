@@ -77,12 +77,19 @@ class _PeersView extends StatefulWidget {
   /// sections can share one scroll view on the home page.
   final bool shrinkWrap;
 
+  /// MyDesk: with [shrinkWrap], show at most this many rows, then a
+  /// "Show all" button that calls [onShowAll].
+  final int? maxRows;
+  final VoidCallback? onShowAll;
+
   const _PeersView(
       {required this.peers,
       required this.peerCardBuilder,
       required this.peerTabIndex,
       this.peerFilter,
       this.shrinkWrap = false,
+      this.maxRows,
+      this.onShowAll,
       Key? key})
       : super(key: key);
 
@@ -241,6 +248,32 @@ class _PeersViewState extends State<_PeersView>
     _lastChangeTime = DateTime.now();
   }
 
+  /// Builds [build] with at most [widget.maxRows] rows of [columns] peers,
+  /// followed by a "Show all" button when some are left out.
+  Widget _limitRows(List<Peer> peers, int columns,
+      Widget Function(List<Peer> shown) build) {
+    final maxRows = widget.maxRows;
+    if (maxRows == null || peers.length <= maxRows * columns) {
+      return build(peers);
+    }
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        build(peers.sublist(0, maxRows * columns)),
+        Align(
+          alignment: Alignment.centerLeft,
+          child: TextButton(
+            onPressed: widget.onShowAll,
+            style: TextButton.styleFrom(foregroundColor: MyTheme.accent),
+            child: Text(translate('Show all'),
+                style: const TextStyle(
+                    fontSize: 13, fontWeight: FontWeight.w600)),
+          ),
+        ),
+      ],
+    );
+  }
+
   String _cardId(String id) => widget.peers.name + id;
   String _peerId(String cardId) => cardId.replaceAll(widget.peers.name, '');
 
@@ -296,12 +329,15 @@ class _PeersViewState extends State<_PeersView>
             // Simple demo can reproduce this issue.
             final Widget child = widget.shrinkWrap
                 ? Obx(() => peerCardUiType.value == PeerUiType.list
-                    ? Column(
-                        crossAxisAlignment: CrossAxisAlignment.stretch,
-                        children: peers
-                            .map((p) => buildOnePeer(p, false)
-                                .marginOnly(bottom: space / 2))
-                            .toList())
+                    ? _limitRows(
+                        peers,
+                        1,
+                        (shown) => Column(
+                            crossAxisAlignment: CrossAxisAlignment.stretch,
+                            children: shown
+                                .map((p) => buildOnePeer(p, false)
+                                    .marginOnly(bottom: space / 2))
+                                .toList()))
                     : LayoutBuilder(builder: (context, constraints) {
                         // Narrow cards that fill the full row width.
                         const minWidth = 150.0;
@@ -315,15 +351,18 @@ class _PeersViewState extends State<_PeersView>
                             0.01;
                         final height =
                             peerCardUiType.value == PeerUiType.grid ? 112.0 : 42.0;
-                        return Wrap(
-                            spacing: space,
-                            runSpacing: space / 2,
-                            children: peers
-                                .map((p) => SizedBox(
-                                    width: width,
-                                    height: height,
-                                    child: buildOnePeer(p, true)))
-                                .toList());
+                        return _limitRows(
+                            peers,
+                            columns,
+                            (shown) => Wrap(
+                                spacing: space,
+                                runSpacing: space / 2,
+                                children: shown
+                                    .map((p) => SizedBox(
+                                        width: width,
+                                        height: height,
+                                        child: buildOnePeer(p, true)))
+                                    .toList()));
                       }))
                 : Obx(() => stateGlobal.isPortrait.isTrue
                 ? ListView.builder(
@@ -477,6 +516,8 @@ abstract class BasePeersView extends StatelessWidget {
   final PeerFilter? peerFilter;
   final PeerCardBuilder peerCardBuilder;
   final bool shrinkWrap;
+  final int? maxRows;
+  final VoidCallback? onShowAll;
 
   const BasePeersView({
     Key? key,
@@ -484,6 +525,8 @@ abstract class BasePeersView extends StatelessWidget {
     this.peerFilter,
     required this.peerCardBuilder,
     this.shrinkWrap = false,
+    this.maxRows,
+    this.onShowAll,
   }) : super(key: key);
 
   @override
@@ -511,7 +554,9 @@ abstract class BasePeersView extends StatelessWidget {
         peerFilter: peerFilter,
         peerCardBuilder: peerCardBuilder,
         peerTabIndex: peerTabIndex,
-        shrinkWrap: shrinkWrap);
+        shrinkWrap: shrinkWrap,
+        maxRows: maxRows,
+        onShowAll: onShowAll);
   }
 }
 
@@ -570,10 +615,14 @@ class DiscoveredPeersView extends BasePeersView {
       {Key? key,
       EdgeInsets? menuPadding,
       ScrollController? scrollController,
-      bool shrinkWrap = false})
+      bool shrinkWrap = false,
+      int? maxRows,
+      VoidCallback? onShowAll})
       : super(
           key: key,
           shrinkWrap: shrinkWrap,
+          maxRows: maxRows,
+          onShowAll: onShowAll,
           peerTabIndex: PeerTabIndex.lan,
           peerCardBuilder: (Peer peer) => DiscoveredPeerCard(
             peer: peer,
