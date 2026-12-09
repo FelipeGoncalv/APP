@@ -183,7 +183,14 @@ class _OnlineStatusWidgetState extends State<OnlineStatusWidget> {
 
 /// Connection page for connecting to a remote peer.
 class ConnectionPage extends StatefulWidget {
-  const ConnectionPage({Key? key}) : super(key: key);
+  const ConnectionPage({Key? key, this.thisComputer, this.helpCards})
+      : super(key: key);
+
+  /// Card with this computer's ID and password, shown beside the ID field.
+  final Widget? thisComputer;
+
+  /// Install / permission banners, shown above the computer list.
+  final Widget? helpCards;
 
   @override
   State<ConnectionPage> createState() => _ConnectionPageState();
@@ -297,91 +304,200 @@ class _ConnectionPageState extends State<ConnectionPage>
   @override
   Widget build(BuildContext context) {
     final isOutgoingOnly = bind.isOutgoingOnly();
+    final connectCard = _card(
+      padding: const EdgeInsets.fromLTRB(24, 20, 24, 20),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          Text(translate('Control Remote Desktop'),
+              style: const TextStyle(
+                  fontSize: 14,
+                  fontWeight: FontWeight.w600,
+                  color: MyTheme.gray900)),
+          const SizedBox(height: 14),
+          _buildRemoteIDTextField(context),
+          const SizedBox(height: 12),
+          Row(children: [
+            Expanded(
+              child: SizedBox(
+                height: 42,
+                child: ElevatedButton(
+                  onPressed: () => onConnect(),
+                  style: ElevatedButton.styleFrom(
+                    backgroundColor: MyTheme.accent,
+                    foregroundColor: Colors.white,
+                    elevation: 0,
+                    shape: RoundedRectangleBorder(
+                        borderRadius: BorderRadius.circular(10)),
+                  ),
+                  child: Text(translate('Connect'),
+                      style: const TextStyle(
+                          fontSize: 14, fontWeight: FontWeight.w700)),
+                ),
+              ),
+            ),
+            const SizedBox(width: 10),
+            SizedBox(
+              height: 42,
+              child: OutlinedButton.icon(
+                onPressed: () => onConnect(isFileTransfer: true),
+                icon: const Icon(Icons.folder_open_rounded, size: 18),
+                label: Text(translate('Transfer file'),
+                    style: const TextStyle(
+                        fontSize: 14, fontWeight: FontWeight.w600)),
+                style: OutlinedButton.styleFrom(
+                  foregroundColor: MyTheme.gray900,
+                  side: const BorderSide(color: _kLine, width: 1.5),
+                  padding: const EdgeInsets.symmetric(horizontal: 16),
+                  shape: RoundedRectangleBorder(
+                      borderRadius: BorderRadius.circular(10)),
+                ),
+              ),
+            ),
+          ]),
+        ],
+      ),
+    );
     return Container(
-      color: Colors.white,
+      color: _kPageBg,
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
           Padding(
-            padding: const EdgeInsets.fromLTRB(28, 24, 28, 20),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                _bandLabel(translate('Control Remote Desktop'))
-                    .marginOnly(bottom: 10),
-                _buildRemoteIDTextField(context),
-              ],
-            ),
+            padding: const EdgeInsets.fromLTRB(24, 20, 24, 0),
+            child: widget.thisComputer == null
+                ? connectCard
+                : Row(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Expanded(
+                          child: ConstrainedBox(
+                              constraints:
+                                  const BoxConstraints(minHeight: 184),
+                              child: widget.thisComputer!)),
+                      const SizedBox(width: 16),
+                      Expanded(
+                          child: ConstrainedBox(
+                              constraints:
+                                  const BoxConstraints(minHeight: 184),
+                              child: connectCard)),
+                    ],
+                  ),
           ),
-          const Divider(height: 1, color: MyTheme.gray200),
+          if (widget.helpCards != null)
+            widget.helpCards!.marginOnly(left: 10, right: 10),
           Expanded(
-            child: SingleChildScrollView(
-              padding: const EdgeInsets.fromLTRB(28, 8, 16, 16),
+            child: _card(
+              margin: const EdgeInsets.fromLTRB(24, 16, 24, 16),
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.stretch,
                 children: [
-                  _section(
-                      'Discovered', DiscoveredPeersView(shrinkWrap: true)),
-                  _section(
-                      'History',
-                      Column(
-                        crossAxisAlignment: CrossAxisAlignment.stretch,
-                        children: [
-                          FavoritePeersView(shrinkWrap: true),
-                          // Favorites are listed (starred) above; keep them
-                          // out of the history below.
-                          AnimatedBuilder(
-                            animation: gFFI.favoritePeersModel,
-                            builder: (context, _) {
-                              final favIds = gFFI.favoritePeersModel.peers
-                                  .map((p) => p.id)
-                                  .toSet();
-                              return RecentPeersView(
-                                  shrinkWrap: true,
-                                  peerFilter: (p) => !favIds.contains(p.id));
-                            },
-                          ),
-                        ],
-                      )),
+                  Obx(() => _buildTabBar()),
+                  const Divider(height: 1, color: _kLine),
+                  Expanded(
+                    child: SingleChildScrollView(
+                      padding: const EdgeInsets.fromLTRB(16, 12, 8, 16),
+                      child: Obx(() => _buildTabContent()),
+                    ),
+                  ),
                 ],
               ),
             ),
           ),
           if (!isOutgoingOnly)
-            const Divider(height: 1, color: MyTheme.gray200),
-          if (!isOutgoingOnly) OnlineStatusWidget()
+            Container(
+              color: Colors.white,
+              child: OnlineStatusWidget(),
+            ),
         ],
       ),
     );
   }
 
-  Widget _bandLabel(String text) => Text(
-        text.toUpperCase(),
-        style: const TextStyle(
-            fontSize: 11,
-            fontWeight: FontWeight.w600,
-            letterSpacing: 1.2,
-            color: MyTheme.gray500),
-      );
+  static const Color _kPageBg = Color(0xFFF1F5F4);
+  static const Color _kLine = Color(0xFFDCE5E3);
 
-  /// One block of the single-page computer list: a titled divider, then the
-  /// computers (or an empty hint).
-  Widget _section(String title, Widget peers) {
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.stretch,
-      children: [
-        Row(children: [
-          Text(translate(title),
-              style: const TextStyle(
-                  fontSize: 14,
-                  fontWeight: FontWeight.w600,
-                  color: MyTheme.gray900)),
-          const SizedBox(width: 12),
-          Expanded(child: Container(height: 1, color: MyTheme.gray200)),
-        ]).marginOnly(top: 16, bottom: 10, right: 12),
-        peers,
-      ],
+  final RxInt _tab = 0.obs;
+
+  Widget _card(
+      {required Widget child, EdgeInsets? padding, EdgeInsets? margin}) {
+    return Container(
+      margin: margin,
+      padding: padding,
+      clipBehavior: Clip.antiAlias,
+      decoration: BoxDecoration(
+        color: Colors.white,
+        border: Border.all(color: _kLine),
+        borderRadius: BorderRadius.circular(16),
+      ),
+      child: child,
     );
+  }
+
+  Widget _buildTabBar() {
+    const tabs = ['History', 'Favorites', 'Discovered'];
+    return SizedBox(
+      height: 48,
+      child: Row(
+        children: [
+          for (var i = 0; i < tabs.length; i++)
+            InkWell(
+              onTap: () => _tab.value = i,
+              child: Container(
+                padding: const EdgeInsets.symmetric(horizontal: 18),
+                alignment: Alignment.center,
+                decoration: BoxDecoration(
+                  border: Border(
+                    bottom: BorderSide(
+                        width: 2,
+                        color: _tab.value == i
+                            ? MyTheme.accent
+                            : Colors.transparent),
+                  ),
+                ),
+                child: Text(translate(tabs[i]),
+                    style: TextStyle(
+                        fontSize: 14,
+                        fontWeight: _tab.value == i
+                            ? FontWeight.w600
+                            : FontWeight.w400,
+                        color: _tab.value == i
+                            ? MyTheme.gray900
+                            : MyTheme.gray500)),
+              ),
+            ),
+        ],
+      ),
+    );
+  }
+
+  Widget _buildTabContent() {
+    switch (_tab.value) {
+      case 1:
+        return FavoritePeersView(shrinkWrap: true);
+      case 2:
+        return DiscoveredPeersView(shrinkWrap: true);
+      default:
+        return Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            FavoritePeersView(shrinkWrap: true),
+            // Favorites are listed (starred) above; keep them out of the
+            // history below.
+            AnimatedBuilder(
+              animation: gFFI.favoritePeersModel,
+              builder: (context, _) {
+                final favIds =
+                    gFFI.favoritePeersModel.peers.map((p) => p.id).toSet();
+                return RecentPeersView(
+                    shrinkWrap: true,
+                    peerFilter: (p) => !favIds.contains(p.id));
+              },
+            ),
+          ],
+        );
+    }
   }
 
   /// Callback for the connect button.
@@ -411,15 +527,15 @@ class _ConnectionPageState extends State<ConnectionPage>
               children: [
                 Expanded(
                     child: Obx(() => Container(
-                    height: 40,
+                    height: 46,
                     decoration: BoxDecoration(
-                      color: Colors.white,
-                      borderRadius: BorderRadius.circular(2),
+                      color: const Color(0xFFF8FBFA),
+                      borderRadius: BorderRadius.circular(10),
                       border: Border.all(
                           width: 1.5,
                           color: _idInputFocused.value
                               ? MyTheme.accent
-                              : MyTheme.gray300),
+                              : _kLine),
                     ),
                     padding: const EdgeInsets.only(left: 14),
                     child: Row(children: [
@@ -593,37 +709,12 @@ class _ConnectionPageState extends State<ConnectionPage>
                 )),
                     ]),
                   ))),
-                const SizedBox(width: 10),
-                SizedBox(
-                  height: 40.0,
-                  child: ElevatedButton(
-                    onPressed: () {
-                      onConnect();
-                    },
-                    style: ElevatedButton.styleFrom(
-                      backgroundColor: MyTheme.accent,
-                      foregroundColor: Colors.white,
-                      elevation: 0,
-                      padding: const EdgeInsets.symmetric(horizontal: 20),
-                      shape: RoundedRectangleBorder(
-                          borderRadius: BorderRadius.circular(2)),
-                    ),
-                    child: Row(mainAxisSize: MainAxisSize.min, children: [
-                      Text(translate("Connect"),
-                          style: const TextStyle(
-                              fontSize: 14, fontWeight: FontWeight.w600)),
-                      const SizedBox(width: 8),
-                      const Icon(Icons.arrow_forward_rounded, size: 16),
-                    ]),
-                  ),
-                ),
               ],
             ),
           ],
         ),
       ),
     );
-    return Container(
-        constraints: const BoxConstraints(maxWidth: 760), child: w);
+    return w;
   }
 }

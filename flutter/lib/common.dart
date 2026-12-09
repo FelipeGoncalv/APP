@@ -249,12 +249,12 @@ class MyTheme {
   MyTheme._();
 
   static const Color grayBg = Color(0xFFF5F5F5);
-  // MyDesk brand: neutral grays + one red accent.
-  static const Color accent = Color(0xFFDC2626);
-  static const Color accent50 = Color(0x77DC2626);
-  static const Color accent80 = Color(0xAADC2626);
-  static const Color accentLight = Color(0xFFF87171);
-  static const Color accentHover = Color(0xFFB91C1C);
+  // MyDesk brand: cool neutral grays + one deep-teal accent.
+  static const Color accent = Color(0xFF0F766E);
+  static const Color accent50 = Color(0x770F766E);
+  static const Color accent80 = Color(0xAA0F766E);
+  static const Color accentLight = Color(0xFF2DD4BF);
+  static const Color accentHover = Color(0xFF115E59);
   // Dark band ("hero") and its surfaces.
   static const Color sidebarBg = Color(0xFF262626);
   static const Color sidebarBgDark = Color(0xFF1A1A1A);
@@ -272,11 +272,11 @@ class MyTheme {
   static const String monoFont = 'Consolas';
   static const Color canvasColor = Color(0xFF212121);
   static const Color border = Color(0xFFCCCCCC);
-  static const Color idColor = Color(0xFFDC2626);
+  static const Color idColor = Color(0xFF0F766E);
   static const Color darkGray = Color.fromARGB(255, 148, 148, 148);
   static const Color cmIdColor = Color(0xFF21790B);
   static const Color dark = Colors.black87;
-  static const Color button = Color(0xFFDC2626);
+  static const Color button = Color(0xFF0F766E);
   static const Color hoverBorder = Color(0xFF999999);
 
   // ListTile

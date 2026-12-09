@@ -60,66 +60,136 @@ class _DesktopHomePageState extends State<DesktopHomePage>
         children: [buildLeftPane(context)],
       ));
     }
-    // MyDesk layout: white side panel (ID, password, install) on the left,
-    // ID field and the computer list on the right.
+    // MyDesk layout: two cards on top ("this computer" and "access another
+    // computer"), the computer list with tabs below.
     return _buildBlock(
-      child: Row(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: [
-          if (!bind.isOutgoingOnly()) _buildSidePanel(context),
-          const Expanded(child: ConnectionPage()),
-        ],
+      child: ConnectionPage(
+        thisComputer:
+            bind.isOutgoingOnly() ? null : _buildThisComputerCard(context),
+        helpCards: Obx(() => buildHelpCards(stateGlobal.updateUrl.value)),
       ),
     );
   }
 
-  Widget _buildSidePanel(BuildContext context) {
-    return Container(
-      width: 220,
-      decoration: const BoxDecoration(
-        color: Colors.white,
-        border: Border(right: BorderSide(color: MyTheme.gray200)),
-      ),
-      child: SingleChildScrollView(
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          children: [
-            ChangeNotifierProvider.value(
-              value: gFFI.serverModel,
-              child: Consumer<ServerModel>(builder: (context, model, _) {
-                final showOneTime = model.approveMode != 'click' &&
-                    model.verificationMethod != kUsePermanentPassword;
-                return Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    buildPresetPasswordWarning(),
-                    _credential(
-                      context,
-                      label: translate('ID'),
-                      controller: model.serverId,
-                      fontSize: 21,
-                      letterSpacing: 0,
-                    ),
-                    Container(height: 1, color: MyTheme.gray200)
-                        .marginSymmetric(vertical: 14),
-                    _credential(
-                      context,
-                      label: translate('Password'),
-                      controller: model.serverPasswd,
-                      fontSize: 19,
-                      letterSpacing: 2,
-                      copyable: showOneTime,
-                      action: showOneTime
-                          ? _textAction(translate('Refresh Password'),
-                              () => bind.mainUpdateTemporaryPassword())
-                          : null,
-                    ),
-                  ],
-                ).paddingOnly(left: 18, top: 24, right: 18, bottom: 4);
-              }),
-            ),
-            Obx(() => buildHelpCards(stateGlobal.updateUrl.value)),
-          ],
+  /// Accent-filled card with this computer's ID and password.
+  Widget _buildThisComputerCard(BuildContext context) {
+    return ChangeNotifierProvider.value(
+      value: gFFI.serverModel,
+      child: Consumer<ServerModel>(builder: (context, model, _) {
+        final showOneTime = model.approveMode != 'click' &&
+            model.verificationMethod != kUsePermanentPassword;
+        return Container(
+          padding: const EdgeInsets.fromLTRB(24, 20, 24, 20),
+          decoration: BoxDecoration(
+            color: MyTheme.accent,
+            borderRadius: BorderRadius.circular(16),
+          ),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              buildPresetPasswordWarning(),
+              Text(translate('Your Desktop'),
+                  style: const TextStyle(
+                      fontSize: 14,
+                      fontWeight: FontWeight.w600,
+                      color: Color(0xE6FFFFFF))),
+              const SizedBox(height: 14),
+              Wrap(
+                spacing: 32,
+                runSpacing: 12,
+                children: [
+                  _cardValue(translate('ID'), model.serverId,
+                      fontSize: 28, letterSpacing: 0.5),
+                  _cardValue(translate('Password'), model.serverPasswd,
+                      fontSize: 24, letterSpacing: 3, copyable: showOneTime),
+                ],
+              ),
+              const SizedBox(height: 16),
+              Wrap(
+                spacing: 8,
+                runSpacing: 8,
+                children: [
+                  _cardButton(Icons.copy_rounded, translate('Copy'), () {
+                    final text = showOneTime
+                        ? '${translate('ID')}: ${model.serverId.text}\n${translate('Password')}: ${model.serverPasswd.text}'
+                        : model.serverId.text;
+                    Clipboard.setData(ClipboardData(text: text));
+                    showToast(translate('Copied'));
+                  }),
+                  if (showOneTime)
+                    _cardButton(Icons.refresh_rounded,
+                        translate('Refresh Password'),
+                        () => bind.mainUpdateTemporaryPassword()),
+                ],
+              ),
+            ],
+          ),
+        );
+      }),
+    );
+  }
+
+  Widget _cardValue(String label, TextEditingController controller,
+      {required double fontSize,
+      double letterSpacing = 0,
+      bool copyable = true}) {
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        Text(label,
+            style: const TextStyle(fontSize: 12, color: Color(0xD9FFFFFF))),
+        const SizedBox(height: 2),
+        ValueListenableBuilder<TextEditingValue>(
+          valueListenable: controller,
+          builder: (context, value, _) {
+            final text = Text(
+              value.text,
+              style: TextStyle(
+                fontFamily: MyTheme.monoFont,
+                fontSize: fontSize,
+                fontWeight: FontWeight.w700,
+                letterSpacing: letterSpacing,
+                color: Colors.white,
+              ),
+            );
+            if (!copyable) return text;
+            return Tooltip(
+              message: translate('Copy'),
+              child: InkWell(
+                borderRadius: BorderRadius.circular(6),
+                onTap: () {
+                  Clipboard.setData(ClipboardData(text: value.text));
+                  showToast(translate('Copied'));
+                },
+                child: text,
+              ),
+            );
+          },
+        ),
+      ],
+    );
+  }
+
+  Widget _cardButton(IconData icon, String label, VoidCallback onTap) {
+    return Material(
+      color: const Color(0x2EFFFFFF),
+      borderRadius: BorderRadius.circular(8),
+      child: InkWell(
+        onTap: onTap,
+        borderRadius: BorderRadius.circular(8),
+        child: Padding(
+          padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
+          child: Row(mainAxisSize: MainAxisSize.min, children: [
+            Icon(icon, size: 15, color: Colors.white),
+            const SizedBox(width: 6),
+            Text(label,
+                style: const TextStyle(
+                    fontSize: 13,
+                    fontWeight: FontWeight.w600,
+                    color: Colors.white)),
+          ]),
         ),
       ),
     );
