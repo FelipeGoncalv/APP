@@ -79,7 +79,7 @@ class _DesktopHomePageState extends State<DesktopHomePage>
         final showOneTime = model.approveMode != 'click' &&
             model.verificationMethod != kUsePermanentPassword;
         return Container(
-          padding: const EdgeInsets.fromLTRB(20, 16, 20, 16),
+          padding: const EdgeInsets.fromLTRB(20, 12, 20, 12),
           decoration: BoxDecoration(
             color: Colors.white,
             border: Border.all(color: MyTheme.gray200),
@@ -87,33 +87,34 @@ class _DesktopHomePageState extends State<DesktopHomePage>
           ),
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
-            mainAxisSize: MainAxisSize.min,
+            mainAxisAlignment: MainAxisAlignment.center,
             children: [
               buildPresetPasswordWarning(),
               _cardValue(translate('ID'), model.serverId,
                   fontSize: 24, letterSpacing: 0.5),
-              const SizedBox(height: 12),
+              const SizedBox(height: 8),
               _cardValue(
                 translate('Password'),
                 model.serverPasswd,
                 fontSize: 20,
                 letterSpacing: 3,
                 copyable: false,
-                trailing: showOneTime
-                    ? [
-                        _cardIconButton(
-                            Icons.copy_rounded, translate('Copy to clipboard'),
-                            () {
-                          Clipboard.setData(
-                              ClipboardData(text: model.serverPasswd.text));
-                          showToast(translate('Copied'));
-                        }),
-                        _cardIconButton(Icons.refresh_rounded,
-                            translate('Refresh Password'),
-                            () => bind.mainUpdateTemporaryPassword()),
-                      ]
-                    : const [],
               ),
+              if (showOneTime)
+                Row(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    _cardIconButton(
+                        Icons.copy_rounded, translate('Copy to clipboard'), () {
+                      Clipboard.setData(
+                          ClipboardData(text: model.serverPasswd.text));
+                      showToast(translate('Copied'));
+                    }),
+                    _cardIconButton(Icons.refresh_rounded,
+                        translate('Refresh Password'),
+                        () => bind.mainUpdateTemporaryPassword()),
+                  ],
+                ).marginOnly(top: 8),
             ],
           ),
         );
@@ -180,7 +181,7 @@ class _DesktopHomePageState extends State<DesktopHomePage>
         child: Container(
           width: 32,
           height: 32,
-          margin: const EdgeInsets.only(left: 4),
+          margin: const EdgeInsets.only(right: 6),
           decoration: BoxDecoration(
             color: MyTheme.gray100,
             borderRadius: BorderRadius.circular(8),

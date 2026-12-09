@@ -22,7 +22,7 @@ typedef PopupMenuEntryBuilder = Future<List<mod_menu.PopupMenuEntry<String>>>
 
 enum PeerUiType { grid, tile, list }
 
-final peerCardUiType = PeerUiType.grid.obs;
+final peerCardUiType = PeerUiType.tile.obs;
 
 bool? hideUsernameOnCard;
 
@@ -49,6 +49,7 @@ class _PeerCardState extends State<_PeerCard>
     with AutomaticKeepAliveClientMixin {
   var _menuPos = RelativeRect.fill;
   final double _cardRadius = 12;
+  final double _classicCardRadius = 2;
   final double _tileRadius = 2;
   final double _borderWidth = 2;
 
@@ -100,7 +101,7 @@ class _PeerCardState extends State<_PeerCard>
       BoxDecoration(
         border: Border.all(color: Colors.transparent, width: _borderWidth),
         borderRadius: BorderRadius.circular(
-          peerCardUiType.value == PeerUiType.grid ? _cardRadius : _tileRadius,
+          _hoverRadius(),
         ),
       ),
     );
@@ -111,7 +112,7 @@ class _PeerCardState extends State<_PeerCard>
               color: Theme.of(context).colorScheme.primary,
               width: _borderWidth),
           borderRadius: BorderRadius.circular(
-            peerCardUiType.value == PeerUiType.grid ? _cardRadius : _tileRadius,
+            _hoverRadius(),
           ),
         );
       },
@@ -119,16 +120,24 @@ class _PeerCardState extends State<_PeerCard>
         deco.value = BoxDecoration(
           border: Border.all(color: Colors.transparent, width: _borderWidth),
           borderRadius: BorderRadius.circular(
-            peerCardUiType.value == PeerUiType.grid ? _cardRadius : _tileRadius,
+            _hoverRadius(),
           ),
         );
       },
       child: gestureDetector(
           child: Obx(() => peerCardUiType.value == PeerUiType.grid
-              ? _buildPeerCard(context, peer, deco)
-              : _buildPeerTile(context, peer, deco))),
+              ? _buildClassicPeerCard(context, peer, deco)
+              : peerCardUiType.value == PeerUiType.tile
+                  ? _buildPeerCard(context, peer, deco)
+                  : _buildPeerTile(context, peer, deco))),
     );
   }
+
+  double _hoverRadius() => peerCardUiType.value == PeerUiType.grid
+      ? _classicCardRadius
+      : peerCardUiType.value == PeerUiType.tile
+          ? _cardRadius
+          : _tileRadius;
 
   bool _showNote(Peer peer) {
     return peerTabShowNote(widget.tab) && peer.note.isNotEmpty;
@@ -389,6 +398,141 @@ class _PeerCardState extends State<_PeerCard>
       ]),
     );
   }
+  /// The original large tile: a colored block with the OS icon and name,
+  /// the ID underneath.
+  Widget _buildClassicPeerCard(
+      BuildContext context, Peer peer, Rx<BoxDecoration?> deco) {
+    hideUsernameOnCard ??=
+        bind.mainGetBuildinOption(key: kHideUsernameOnCard) == 'Y';
+    final name = hideUsernameOnCard == true
+        ? peer.hostname
+        : '${peer.username}${peer.username.isNotEmpty && peer.hostname.isNotEmpty ? '@' : ''}${peer.hostname}';
+    final child = Card(
+      color: Colors.transparent,
+      elevation: 0,
+      margin: EdgeInsets.zero,
+      // to-do: memory leak here, more investigation needed.
+      // Continuous rebuilds of `Obx()` will cause memory leak here.
+      // The simple demo does not have this issue.
+      child: Obx(
+        () => Container(
+          foregroundDecoration: deco.value,
+          child: ClipRRect(
+            borderRadius: BorderRadius.circular(_classicCardRadius - _borderWidth),
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              mainAxisAlignment: MainAxisAlignment.center,
+              children: [
+                Expanded(
+                  child: Container(
+                    color: str2color('${peer.id}${peer.platform}', 0x7f),
+                    child: Row(
+                      children: [
+                        Expanded(
+                          child: Column(
+                            crossAxisAlignment: CrossAxisAlignment.center,
+                            children: [
+                              Container(
+                                padding: const EdgeInsets.all(4),
+                                child:
+                                    getPlatformImage(peer.platform, size: 32),
+                              ),
+                              Row(
+                                children: [
+                                  Expanded(
+                                    child: Tooltip(
+                                      message: name,
+                                      waitDuration: const Duration(seconds: 1),
+                                      child: Text(
+                                        name,
+                                        style: const TextStyle(
+                                            color: Colors.white70,
+                                            fontSize: 12),
+                                        textAlign: TextAlign.center,
+                                        overflow: TextOverflow.ellipsis,
+                                      ),
+                                    ),
+                                  ),
+                                ],
+                              ),
+                              if (_showNote(peer))
+                                Row(
+                                  children: [
+                                    Expanded(
+                                        child: Tooltip(
+                                      message: peer.note,
+                                      waitDuration: const Duration(seconds: 1),
+                                      child: Text(
+                                        peer.note,
+                                        style: const TextStyle(
+                                            color: Colors.white38,
+                                            fontSize: 10),
+                                        textAlign: TextAlign.center,
+                                        overflow: TextOverflow.ellipsis,
+                                      ),
+                                    ))
+                                  ],
+                                ),
+                            ],
+                          ).paddingOnly(top: 4.0, left: 4.0, right: 4.0),
+                        ),
+                      ],
+                    ),
+                  ),
+                ),
+                Container(
+                  color: Theme.of(context).colorScheme.background,
+                  child: Row(
+                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                    children: [
+                      Expanded(
+                          child: Row(children: [
+                        getOnline(8, peer.online),
+                        Expanded(
+                            child: Text(
+                          peer.alias.isEmpty ? formatID(peer.id) : peer.alias,
+                          overflow: TextOverflow.ellipsis,
+                          style: Theme.of(context).textTheme.titleSmall,
+                        )),
+                      ]).paddingSymmetric(vertical: 8)),
+                      checkBoxOrActionMoreLandscape(peer, isTile: false),
+                    ],
+                  ).paddingSymmetric(horizontal: 12.0),
+                )
+              ],
+            ),
+          ),
+        ),
+      ),
+    );
+
+    final colors = _frontN(peer.tags, 25)
+        .map((e) => gFFI.abModel.getCurrentAbTagColor(e))
+        .toList();
+    return Tooltip(
+      message: peer.tags.isNotEmpty
+          ? '${translate('Tags')}: ${peer.tags.join(', ')}'
+          : '',
+      child: Stack(children: [
+        child,
+        if (_shouldBuildPasswordIcon(peer))
+          Positioned(
+            top: 4,
+            left: 12,
+            child: Icon(Icons.key, size: 12, color: Colors.white),
+          ),
+        if (colors.isNotEmpty)
+          Positioned(
+            top: 4,
+            right: 12,
+            child: CustomPaint(
+              painter: TagPainter(radius: 4, colors: colors),
+            ),
+          )
+      ]),
+    );
+  }
+
   List _frontN<T>(List list, int n) {
     if (list.length <= n) {
       return list;

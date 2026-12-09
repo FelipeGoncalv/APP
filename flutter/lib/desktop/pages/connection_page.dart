@@ -13,6 +13,7 @@ import 'package:flutter_hbb/models/peer_model.dart';
 
 import '../../common.dart';
 import '../../common/formatter/id_formatter.dart';
+import '../../common/widgets/peer_card.dart';
 import '../../common/widgets/peers_view.dart';
 import '../../common/widgets/autocomplete.dart';
 import '../../models/platform_model.dart';
@@ -220,6 +221,11 @@ class _ConnectionPageState extends State<ConnectionPage>
   void initState() {
     super.initState();
     _allPeersLoader.init(setState);
+    final uiType = bind.getLocalFlutterOption(k: kOptionPeerCardUiType);
+    final uiIndex = int.tryParse(uiType);
+    if (uiIndex != null && uiIndex >= 0 && uiIndex < PeerUiType.values.length) {
+      peerCardUiType.value = PeerUiType.values[uiIndex];
+    }
     _idFocusNode.addListener(onFocusChanged);
     if (_idController.text.isEmpty) {
       WidgetsBinding.instance.addPostFrameCallback((_) async {
@@ -393,7 +399,10 @@ class _ConnectionPageState extends State<ConnectionPage>
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.stretch,
                   children: [
-                    _sectionTitle('Discovered'),
+                    Row(children: [
+                      Expanded(child: _sectionTitle('Discovered')),
+                      Obx(() => _buildViewSwitch()),
+                    ]),
                     Obx(() => DiscoveredPeersView(
                         shrinkWrap: true,
                         maxRows: _showAllDiscovered.value ? null : 2,
@@ -432,6 +441,45 @@ class _ConnectionPageState extends State<ConnectionPage>
       ),
       child: child,
     );
+  }
+
+  /// Big tiles (the original colored cards), small tiles or a list.
+  Widget _buildViewSwitch() {
+    Widget button(PeerUiType type, IconData icon, String tip) {
+      final selected = peerCardUiType.value == type;
+      return Tooltip(
+        message: translate(tip),
+        child: InkWell(
+          borderRadius: BorderRadius.circular(6),
+          onTap: () async {
+            peerCardUiType.value = type;
+            await bind.setLocalFlutterOption(
+                k: kOptionPeerCardUiType, v: type.index.toString());
+          },
+          child: Container(
+            width: 30,
+            height: 28,
+            decoration: BoxDecoration(
+              color: selected ? Colors.white : Colors.transparent,
+              border: Border.all(
+                  color: selected ? _kLine : Colors.transparent),
+              borderRadius: BorderRadius.circular(6),
+            ),
+            child: Icon(icon,
+                size: 17,
+                color: selected ? MyTheme.accent : MyTheme.gray500),
+          ),
+        ),
+      );
+    }
+
+    return Row(mainAxisSize: MainAxisSize.min, children: [
+      button(PeerUiType.grid, Icons.grid_view_rounded, 'Big tiles'),
+      const SizedBox(width: 2),
+      button(PeerUiType.tile, Icons.view_agenda_rounded, 'Small tiles'),
+      const SizedBox(width: 2),
+      button(PeerUiType.list, Icons.view_list_rounded, 'List'),
+    ]).marginOnly(top: 6);
   }
 
   Widget _sectionTitle(String title) {

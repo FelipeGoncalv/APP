@@ -340,7 +340,8 @@ class _PeersViewState extends State<_PeersView>
                                 .toList()))
                     : LayoutBuilder(builder: (context, constraints) {
                         // Narrow cards that fill the full row width.
-                        const minWidth = 230.0;
+                        final minWidth =
+                            peerCardUiType.value == PeerUiType.grid ? 150.0 : 230.0;
                         var columns = ((constraints.maxWidth + space) /
                                 (minWidth + space))
                             .floor();
@@ -350,7 +351,7 @@ class _PeersViewState extends State<_PeersView>
                                 columns -
                             0.01;
                         final height =
-                            peerCardUiType.value == PeerUiType.grid ? 68.0 : 42.0;
+                            peerCardUiType.value == PeerUiType.grid ? 112.0 : 68.0;
                         return _limitRows(
                             peers,
                             columns,
@@ -463,6 +464,12 @@ class _PeersViewState extends State<_PeersView>
       String searchText, String sortedBy, List<Peer> peers) async {
     if (widget.peerFilter != null) {
       peers = peers.where((peer) => widget.peerFilter!(peer)).toList();
+    }
+    // MyDesk: the same computer can be discovered more than once (e.g. under
+    // two user names); list each ID only once.
+    if (widget.shrinkWrap) {
+      final seen = <String>{};
+      peers = peers.where((peer) => seen.add(peer.id)).toList();
     }
 
     // fallback to id sorting
