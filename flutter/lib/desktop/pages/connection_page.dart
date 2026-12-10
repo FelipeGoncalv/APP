@@ -19,10 +19,14 @@ import '../../common/widgets/autocomplete.dart';
 import '../../models/platform_model.dart';
 
 class OnlineStatusWidget extends StatefulWidget {
-  const OnlineStatusWidget({Key? key, this.onSvcStatusChanged})
+  const OnlineStatusWidget(
+      {Key? key, this.onSvcStatusChanged, this.compact = false})
       : super(key: key);
 
   final VoidCallback? onSvcStatusChanged;
+
+  /// MyDesk: a small one-line status for the home ID card.
+  final bool compact;
 
   @override
   State<OnlineStatusWidget> createState() => _OnlineStatusWidgetState();
@@ -34,8 +38,9 @@ class _OnlineStatusWidgetState extends State<OnlineStatusWidget> {
   final _svcIsUsingPublicServer = true.obs;
   Timer? _updateTimer;
 
-  double get em => 14.0;
-  double? get height => bind.isIncomingOnly() ? null : em * 3;
+  double get em => widget.compact ? 12.0 : 14.0;
+  double? get height =>
+      bind.isIncomingOnly() || widget.compact ? null : em * 3;
 
   void onUsePublicServerGuide() {
     const url = "https://rustdesk.com/pricing";
@@ -121,7 +126,8 @@ class _OnlineStatusWidgetState extends State<OnlineStatusWidget> {
                         ? const Color(0xFF12B76A)
                         : Color.fromARGB(255, 224, 79, 95)),
               ),
-            ).marginSymmetric(horizontal: em),
+            ).marginSymmetric(horizontal: widget.compact ? 0 : em).marginOnly(
+                right: widget.compact ? 8 : 0),
             Container(
               width: isIncomingOnly ? 226 : null,
               child: _buildConnStatusMsg(),
@@ -157,7 +163,7 @@ class _OnlineStatusWidgetState extends State<OnlineStatusWidget> {
               ? translate("connecting_status")
               : stateGlobal.svcStatus.value == SvcStatus.notReady
                   ? translate("not_ready_status")
-                  : translate('Ready'),
+                  : translate('Connected'),
       style: TextStyle(fontSize: em),
     );
   }
@@ -381,13 +387,13 @@ class _ConnectionPageState extends State<ConnectionPage>
                       Expanded(
                           flex: 2,
                           child: SizedBox(
-                              height: 172,
+                              height: 196,
                               child: widget.thisComputer!)),
                       const SizedBox(width: 10),
                       Expanded(
                           flex: 3,
                           child: SizedBox(
-                              height: 172,
+                              height: 196,
                               child: connectCard)),
                     ],
                   ),
@@ -414,7 +420,7 @@ class _ConnectionPageState extends State<ConnectionPage>
                 ),
               ),
           ),
-          if (!isOutgoingOnly)
+          if (!isOutgoingOnly && widget.thisComputer == null)
             Container(
               color: Colors.white,
               child: OnlineStatusWidget(),

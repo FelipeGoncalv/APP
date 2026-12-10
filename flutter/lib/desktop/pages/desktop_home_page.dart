@@ -89,6 +89,7 @@ class _DesktopHomePageState extends State<DesktopHomePage>
             mainAxisAlignment: MainAxisAlignment.center,
             children: [
               buildPresetPasswordWarning(),
+              const OnlineStatusWidget(compact: true).marginOnly(bottom: 6),
               _cardValue(translate('ID'), model.serverId,
                   fontSize: 24, letterSpacing: 0.5),
               Container(height: 1, color: MyTheme.gray200)
@@ -634,7 +635,7 @@ class _DesktopHomePageState extends State<DesktopHomePage>
                 elevation: 0,
                 padding: const EdgeInsets.symmetric(horizontal: 16),
                 shape: RoundedRectangleBorder(
-                    borderRadius: BorderRadius.circular(8)),
+                    borderRadius: BorderRadius.zero),
               ),
               child: Text(translate(btnText),
                   style: const TextStyle(
@@ -657,7 +658,7 @@ class _DesktopHomePageState extends State<DesktopHomePage>
       decoration: BoxDecoration(
         color: bg,
         border: Border.all(color: border),
-        borderRadius: BorderRadius.circular(10),
+        borderRadius: BorderRadius.circular(4),
       ),
       child: compact
           ? Column(
